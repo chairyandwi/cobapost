@@ -27,8 +27,10 @@ Route::get("/check-session", "Mahasiswa@check_session")->name('check_session');
 
 Route::get('/akademik/template-input-nilai-uts', 'Akademik@templatenilai_uts_export')->name('templatenilai_uts_export');
 Route::get('/akademik/template-input-nilai-uas', 'Akademik@templatenilai_uas_export')->name('templatenilai_uas_export');
+Route::get('/akademik/template-input-nilai-tugas', 'Akademik@templatenilai_tugas_export')->name('templatenilai_tugas_export');
 Route::post('/akademik/import-nilai-uts', 'Akademik@import_nilai_uts')->name('import_nilai_uts');
 Route::post('/akademik/import-nilai-uas', 'Akademik@import_nilai_uas')->name('import_nilai_uas');
+Route::post('/akademik/import-nilai-tugas', 'Akademik@import_nilai_tugas')->name('import_nilai_tugas');
 Route::get("/akademik/soal-ujian/{filename}", "Akademik@downloadSoalUjian")->name('admdownloadsoalujian');
 Route::get("/akademik/berkas-mbkm/{filename}", "Akademik@downloadberkasmbkm")->name('admdownloadberkasmbkm');
 

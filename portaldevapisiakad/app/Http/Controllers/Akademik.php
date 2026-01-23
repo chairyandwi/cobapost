@@ -10,11 +10,13 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\Makademik;
 use App\Exports\TemplateUTSExport;
 use App\Exports\TemplateUASExport;
+use App\Exports\TemplateTugasExport;
 use App\Exports\ExportBeritaAcara;
 use App\Exports\DHMDExport;
 use App\Exports\TemplatePresensiExport;
 use App\Imports\NilaiUTSImport;
 use App\Imports\NilaiUASImport;
+use App\Imports\NilaiTugasImport;
 use App\Imports\PresensiImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
@@ -482,6 +484,12 @@ class Akademik extends Controller
         return (new TemplateUASExport($id))->download('Template_Input_Nilai_UAS.xlsx');
     }
 
+    public function templatenilai_tugas_export(Request $request)
+    {
+        $id = $request->id_kelas;
+        return (new TemplateTugasExport($id))->download('Template_Input_Nilai_Tugas.xlsx');
+    }
+
     public function templatepresensiexport(Request $request)
     {
         $id = $request->id_kelas;
@@ -537,6 +545,22 @@ class Akademik extends Controller
         if ($request->hasFile('fileimport')) {
             $file = $request->file('fileimport');
             Excel::import(new NilaiUASImport(), $file);
+            return response()->json(['success' => 'Data berhasil di simpan !']);
+        }
+        return response()->json(['error' => 'Please choose file before']);
+    }
+
+    public function import_nilai_tugas(Request $request)
+    {
+
+        $this->validate($request, [
+            'fileimport' => 'required|mimes:xls,xlsx'
+        ]);
+
+
+        if ($request->hasFile('fileimport')) {
+            $file = $request->file('fileimport');
+            Excel::import(new NilaiTugasImport(), $file);
             return response()->json(['success' => 'Data berhasil di simpan !']);
         }
         return response()->json(['error' => 'Please choose file before']);
