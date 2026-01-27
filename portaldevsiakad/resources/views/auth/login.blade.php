@@ -225,6 +225,7 @@
                                 nama: result.data.nama,
                                 jabatan: result.data.jabatan,
                                 nm_module: result.data.nm_module,
+                                kode_group: result.data.kode_group,
                                 kode_fakultas: result.data.kode_fakultas,
                                 semester: result.smtta[0].semester,
                                 tahun: result.smtta[0].tahun,

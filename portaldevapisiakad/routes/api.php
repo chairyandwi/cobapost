@@ -41,6 +41,7 @@ Route::get("/mahasiswa/download-bantuan-mhs", "Akademik@download_bantuan_mhs")->
 // Route::get("/akademik/gentempkelas", "Akademik@gentempkelas")->name('gentempkelas');
 Route::get("/akademik/gentempkelaskkn", "Akademik@gentempkelaskkn")->name('gentempkelaskkn');
 Route::middleware(['jwtverifie'])->group(function () {
+    Route::post("/auth-impersonate", "Auth@impersonate")->name('auth_impersonate');
 
     Route::get("/mahasiswa/filter-khs", "Mahasiswa@filter_khs")->name('filter_khs');
     Route::get("/mahasiswa/filter-khs2", "Mahasiswa@filter_khs2")->name('filter_khs2');

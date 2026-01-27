@@ -32,6 +32,15 @@ class Auth extends Controller
         return JWT::encode($payload, config('jwt.key'), 'HS256');
     }
 
+    private function getSmtta()
+    {
+        return DB::connection('mysql')->select("SELECT * FROM
+        (
+        SELECT akd_mreg.*, IF(semester='1', CONCAT_WS(' ', 'Semester Ganjil', tahun_akademik), CONCAT_WS(' ', 'Semester Genap',  tahun_akademik)) AS tahun_ajaran
+        FROM akd_mreg ORDER BY tahun DESC
+        ) ta where trash='1'");
+    }
+
     public function bearerToken(Request $request)
     {
         $header = $request->header('Authorization', '');
@@ -49,7 +58,10 @@ class Auth extends Controller
         $password = $request->password;
         $passenc = "";
 
-        $peg = DB::connection('mysql')->table('user as a')->join('group_user', 'a.kode_group', '=', 'group_user.id_group')->where('a.username', $username);
+        $peg = DB::connection('mysql')->table('user as a')
+            ->join('group_user', 'a.kode_group', '=', 'group_user.id_group')
+            ->where('a.username', $username)
+            ->select('a.*', 'group_user.nm_module');
 
         $set = DB::connection('mysql')->table('set_pass')->first();
         $mhs = DB::connection('mysql')->table('akd_mahasiswa as a')
@@ -63,11 +75,7 @@ class Auth extends Controller
             ->selectRaw('user_dosen.id_pegawai,user_dosen.email_login,user_dosen.password,user_dosen.dosen_wali,simpeg_pegawai.nidn,simpeg_pegawai.nama,simpeg_pegawai.gelar_depan,simpeg_pegawai.gelar_belakang,simpeg_pegawai.kode_prodi,simpeg_pegawai.nik,simpeg_pegawai.email,simpeg_pegawai.email_up,simpeg_pegawai.hp,simpeg_pegawai.telp_rumah,simpeg_pegawai.alamat,CONCAT_WS(" ", gelar_depan, simpeg_pegawai.nama, gelar_belakang) AS nama_dosen, akd_program_studi.pimpinan_prodi');
 
         //cek struk by username
-        $smtta = DB::connection('mysql')->select("SELECT * FROM
-        (
-        SELECT akd_mreg.*, IF(semester='1', CONCAT_WS(' ', 'Semester Ganjil', tahun_akademik), CONCAT_WS(' ', 'Semester Genap',  tahun_akademik)) AS tahun_ajaran
-        FROM akd_mreg ORDER BY tahun DESC
-        ) ta where trash='1'");
+        $smtta = $this->getSmtta();
         // $smt = $smtta->semester;
         // $ta = $smtta->tahun;
         // tahun ajaran aktif
@@ -134,6 +142,108 @@ class Auth extends Controller
         } else {
             return response()->json(['error' => 'Username tidak terdaftar !']);
         }
+    }
+
+    public function impersonate(Request $request)
+    {
+        $adminUsername = $request->header('username', '');
+        if ($adminUsername === '') {
+            return response()->json(['error' => 'Unauthorized.']);
+        }
+
+        $admin = DB::connection('mysql')->table('user')->where('username', $adminUsername)->first();
+        if (!$admin) {
+            return response()->json(['error' => 'Unauthorized.']);
+        }
+
+        $adminGroup = (int) ($admin->kode_group ?? 0);
+        if ($adminGroup !== 1) {
+            return response()->json(['error' => 'Akses ditolak.']);
+        }
+        if (isset($admin->aktif) && (string) $admin->aktif !== '1') {
+            return response()->json(['error' => 'Akun admin tidak aktif.']);
+        }
+
+        $targetUsername = trim((string) $request->input('username', ''));
+        $targetType = trim((string) $request->input('type', ''));
+
+        if ($targetUsername === '' || $targetType === '') {
+            return response()->json(['error' => 'Username dan tipe user wajib diisi.']);
+        }
+
+        $smtta = $this->getSmtta();
+
+        if ($targetType === 'Pegawai') {
+            $peg = DB::connection('mysql')->table('user as a')
+                ->join('group_user', 'a.kode_group', '=', 'group_user.id_group')
+                ->where('a.username', $targetUsername);
+
+            if ($peg->count() !== 1) {
+                return response()->json(['error' => 'User pegawai tidak ditemukan.']);
+            }
+
+            $data = $peg->first();
+            if (isset($data->aktif) && (string) $data->aktif !== '1') {
+                return response()->json(['error' => 'User pegawai tidak aktif.']);
+            }
+
+            return response()->json([
+                'success' => 'Pegawai',
+                'data' => $data,
+                'smtta' => $smtta,
+                'token' => $this->jwt($targetUsername),
+            ]);
+        }
+
+        if ($targetType === 'Mahasiswa') {
+            $mhs = DB::connection('mysql')->table('akd_mahasiswa as a')
+                ->leftJoin('simpeg_pegawai', 'a.id_dosen_wali', '=', 'simpeg_pegawai.id')
+                ->where('a.nim', $targetUsername);
+
+            if ($mhs->count() !== 1) {
+                return response()->json(['error' => 'Mahasiswa tidak ditemukan.']);
+            }
+
+            $data = $mhs->first();
+            if ($data->lulus == '2' || $data->lulus == '3') {
+                return response()->json(['error' => 'Mahasiswa sudah mengundurkan diri.']);
+            } elseif ($data->lulus == '4') {
+                return response()->json(['error' => 'Mahasiswa memiliki masalah keuangan.']);
+            }
+
+            return response()->json([
+                'success' => 'Mahasiswa',
+                'data' => $data,
+                'smtta' => $smtta,
+                'token' => $this->jwt($targetUsername),
+            ]);
+        }
+
+        if ($targetType === 'Dosen') {
+            $dos = DB::connection('mysql')->table('user_dosen')
+                ->join('simpeg_pegawai', 'user_dosen.id_pegawai', '=', 'simpeg_pegawai.id')
+                ->leftjoin('akd_program_studi', 'simpeg_pegawai.kode_prodi', '=', 'akd_program_studi.kode_program_studi')
+                ->where('user_dosen.email_login', $targetUsername)
+                ->selectRaw('user_dosen.id_pegawai,user_dosen.email_login,user_dosen.password,user_dosen.dosen_wali,simpeg_pegawai.nidn,simpeg_pegawai.nama,simpeg_pegawai.gelar_depan,simpeg_pegawai.gelar_belakang,simpeg_pegawai.kode_prodi,simpeg_pegawai.nik,simpeg_pegawai.email,simpeg_pegawai.email_up,simpeg_pegawai.hp,simpeg_pegawai.telp_rumah,simpeg_pegawai.alamat,CONCAT_WS(" ", gelar_depan, simpeg_pegawai.nama, gelar_belakang) AS nama_dosen, akd_program_studi.pimpinan_prodi');
+
+            if ($dos->count() !== 1) {
+                return response()->json(['error' => 'Dosen tidak ditemukan.']);
+            }
+
+            $data = $dos->first();
+            $isDataComplete = $this->checkDosenDataCompleteness($data);
+            $data->data_complete = $isDataComplete;
+
+            return response()->json([
+                'success' => 'Dosen',
+                'data' => $data,
+                'smtta' => $smtta,
+                'token' => $this->jwt($targetUsername),
+                'data_complete' => $isDataComplete,
+            ]);
+        }
+
+        return response()->json(['error' => 'Tipe user tidak valid.']);
     }
     private function checkDosenDataCompleteness($data)
     {

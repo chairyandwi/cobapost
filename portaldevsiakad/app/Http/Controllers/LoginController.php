@@ -28,6 +28,7 @@ class LoginController extends Controller
         Session::put('nama', $request->nama);
         Session::put('jabatan', $request->jabatan);
         Session::put('nm_module', $request->nm_module);
+        Session::put('kode_group', $request->kode_group);
         Session::put('kode_fakultas', $request->kode_fakultas);
         Session::put('token', $request->token);
 
