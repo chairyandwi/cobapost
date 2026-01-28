@@ -530,8 +530,11 @@
         function logout_session_depan() {
             $.ajax({
                 url: "{{ route('logout') }}",
-                method: "GET",
+                method: "POST",
                 dataType: "json",
+                data: {
+                    _token: "{{ csrf_token() }}"
+                },
                 // headers: {
                 //     "Authorization": 'Bearer ' + token,
                 //     "username": userlogin
@@ -545,7 +548,7 @@
         function logout() {
             $.ajax({
                 url: "{{ config('setting.second_url') }}logout",
-                method: "GET",
+                method: "POST",
                 dataType: "json",
                 // headers: {
                 //     "Authorization": 'Bearer ' + token,

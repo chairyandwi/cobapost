@@ -22,7 +22,7 @@ use App\Http\Middleware\Cors;
 
 Route::post("/auth-login", "Auth@auth")->name('auth_login');
 Route::get("/bearerToken", "Auth@bearerToken")->name('bearerToken');
-Route::get("/logout", "Auth@logout")->name('logout');
+Route::post("/logout", "Auth@logout")->name('logout');
 Route::get("/check-session", "Mahasiswa@check_session")->name('check_session');
 
 Route::get('/akademik/template-input-nilai-uts', 'Akademik@templatenilai_uts_export')->name('templatenilai_uts_export');
@@ -31,8 +31,6 @@ Route::get('/akademik/template-input-nilai-tugas', 'Akademik@templatenilai_tugas
 Route::post('/akademik/import-nilai-uts', 'Akademik@import_nilai_uts')->name('import_nilai_uts');
 Route::post('/akademik/import-nilai-uas', 'Akademik@import_nilai_uas')->name('import_nilai_uas');
 Route::post('/akademik/import-nilai-tugas', 'Akademik@import_nilai_tugas')->name('import_nilai_tugas');
-Route::get("/akademik/soal-ujian/{filename}", "Akademik@downloadSoalUjian")->name('admdownloadsoalujian');
-Route::get("/akademik/berkas-mbkm/{filename}", "Akademik@downloadberkasmbkm")->name('admdownloadberkasmbkm');
 
 Route::get('/akademik/template-presensi', 'Akademik@templatepresensiexport')->name('templatepresensiexport');
 Route::get("/akademik/download-bantuan", "Akademik@download_bantuan")->name('dsndownload_bantuan');
@@ -41,6 +39,8 @@ Route::get("/mahasiswa/download-bantuan-mhs", "Akademik@download_bantuan_mhs")->
 // Route::get("/akademik/gentempkelas", "Akademik@gentempkelas")->name('gentempkelas');
 Route::get("/akademik/gentempkelaskkn", "Akademik@gentempkelaskkn")->name('gentempkelaskkn');
 Route::middleware(['jwtverifie'])->group(function () {
+    Route::get("/akademik/soal-ujian/{filename}", "Akademik@downloadSoalUjian")->name('admdownloadsoalujian');
+    Route::get("/akademik/berkas-mbkm/{filename}", "Akademik@downloadberkasmbkm")->name('admdownloadberkasmbkm');
 
     Route::get("/mahasiswa/filter-khs", "Mahasiswa@filter_khs")->name('filter_khs');
     Route::get("/mahasiswa/filter-khs2", "Mahasiswa@filter_khs2")->name('filter_khs2');

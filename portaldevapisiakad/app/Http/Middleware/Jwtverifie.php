@@ -19,62 +19,36 @@ class Jwtverifie
      */
     public function handle($request, Closure $next)
     {
-        if (!$request->header('Authorization')) {
-            $response = [
-                'status' => 2,
-                'message' => 'Unauthorized',
-            ];
-            return response()->json($response, 413);
-        } else if (!$request->header('username')) {
-            $response = [
-                'status' => 2,
-                'message' => 'Unauthorized',
-            ];
-            return response()->json($response, 413);
-        } else {
-            $header = $request->header('Authorization');
-            $username = $request->header('username');
-            // dd($username);
-
-            if ($header == null || $header == "") {
-                //kosongan
-                redirect('api/logout');
-            } else {
-                if (Str::startsWith($header, 'Bearer ')) {
-                    $hasil = Str::substr($header, 7);
-                    $decoded = JWT::decode($hasil, new Key(config('jwt.key'), 'HS256'));
-                    $usertoken = $decoded->sub;
-                    $exptoken = $decoded->exp;
-                    if ($username == $usertoken) {
-                        if ($exptoken >= time()) {
-                            //aman
-                            return $next($request);
-                        } else {
-                            //token exp
-                            redirect('api/logout');
-                            // $response = [
-                            //     'status' => 2,
-                            //     'message' => 'Unauthorized',
-                            // ];
-                            // return response()->json($response, 413);
-                        }
-                    } else {
-                        //user berbeda
-                        redirect('api/logout');
-                        // $response = [
-                        //     'status' => 2,
-                        //     'message' => 'Unauthorized',
-                        // ];
-                        // return response()->json($response, 413);
-                    }
-                } else {
-                    $response = [
-                        'status' => 2,
-                        'message' => 'Unauthorized',
-                    ];
-                    return response()->json($response, 413);
-                }
-            }
+        if (!$request->header('Authorization') || !$request->header('username')) {
+            return response()->json(['status' => 2, 'message' => 'Unauthorized'], 401);
         }
+
+        $header = $request->header('Authorization');
+        $username = $request->header('username');
+
+        if (!Str::startsWith($header, 'Bearer ')) {
+            return response()->json(['status' => 2, 'message' => 'Unauthorized'], 401);
+        }
+
+        $token = Str::substr($header, 7);
+
+        try {
+            $decoded = JWT::decode($token, new Key(config('jwt.key'), 'HS256'));
+        } catch (\Exception $e) {
+            return response()->json(['status' => 2, 'message' => 'Unauthorized'], 401);
+        }
+
+        $usertoken = $decoded->sub ?? null;
+        $exptoken = $decoded->exp ?? 0;
+
+        if (!$usertoken || $username !== $usertoken) {
+            return response()->json(['status' => 2, 'message' => 'Unauthorized'], 401);
+        }
+
+        if ($exptoken < time()) {
+            return response()->json(['status' => 2, 'message' => 'Unauthorized'], 401);
+        }
+
+        return $next($request);
     }
 }

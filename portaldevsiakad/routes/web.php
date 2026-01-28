@@ -14,10 +14,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get("/", "LoginController@index")->name('login');
-Route::get("/logout", "LoginController@logout")->name('logout');
-Route::get("/makesession-pegawai", "LoginController@make_session_pegawai")->name('makesession_pegawai');
-Route::get("/makesession-mahasiswa", "LoginController@make_session_mahasiswa")->name('make_session_mahasiswa');
-Route::get("/makesession-dosen", "LoginController@make_session_dosen")->name('make_session_dosen');
+Route::post("/logout", "LoginController@logout")->name('logout');
+Route::post("/makesession-pegawai", "LoginController@make_session_pegawai")->name('makesession_pegawai');
+Route::post("/makesession-mahasiswa", "LoginController@make_session_mahasiswa")->name('make_session_mahasiswa');
+Route::post("/makesession-dosen", "LoginController@make_session_dosen")->name('make_session_dosen');
 Route::get("/get-session-ta", "Akademik@getsession_ta")->name('getsession_ta');
 
 Route::middleware(['ceklogin'])->group(function () {

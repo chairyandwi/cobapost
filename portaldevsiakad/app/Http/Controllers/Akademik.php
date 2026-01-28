@@ -1520,8 +1520,8 @@ class Akademik extends Controller
             abort(404, 'File tidak ditemukan.');
         }
 
-        // Opsional: Batasi hak akses user tertentu (misalnya hanya dosen/panitia)
-        if (!auth()->user()->hasRole(['dosen', 'admin'])) {
+        $tipe = Session::get('tipe');
+        if (!in_array($tipe, ['Pegawai', 'Dosen'], true)) {
             abort(403, 'Anda tidak punya akses.');
         }
 
@@ -1529,7 +1529,7 @@ class Akademik extends Controller
         $customName = 'Soal_Ujian_' . Str::slug(pathinfo($filename, PATHINFO_FILENAME)) . '.' . pathinfo($filename, PATHINFO_EXTENSION);
 
         // Logging (opsional)
-        Log::info('File soal diunduh oleh ' . auth()->user()->name . ': ' . $filename);
+        Log::info('File soal diunduh oleh ' . Session::get('username') . ': ' . $filename);
 
         // Kembalikan respons download
         return Storage::download($filePath, $customName);
@@ -1542,8 +1542,8 @@ class Akademik extends Controller
             abort(404, 'File tidak ditemukan.');
         }
 
-        // Opsional: Batasi hak akses user tertentu (misalnya hanya dosen/panitia)
-        if (!auth()->user()->hasRole(['dosen', 'admin'])) {
+        $tipe = Session::get('tipe');
+        if (!in_array($tipe, ['Pegawai', 'Dosen'], true)) {
             abort(403, 'Anda tidak punya akses.');
         }
 
@@ -1551,7 +1551,7 @@ class Akademik extends Controller
         $customName = 'Berkas_MBKM_' . Str::slug(pathinfo($filename, PATHINFO_FILENAME)) . '.' . pathinfo($filename, PATHINFO_EXTENSION);
 
         // Logging (opsional)
-        Log::info('File soal diunduh oleh ' . auth()->user()->name . ': ' . $filename);
+        Log::info('File soal diunduh oleh ' . Session::get('username') . ': ' . $filename);
 
         // Kembalikan respons download
         return Storage::download($filePath, $customName);
