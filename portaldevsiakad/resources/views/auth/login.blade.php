@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="">
     <meta name="author" content="">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="{{ url('imageup45/logo_up.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
 
@@ -218,9 +219,10 @@
                     if (result.success == 'Pegawai') {
                         // console.log(result.data);
                         $.ajax({
-                            type: 'GET',
+                            type: 'POST',
                             url: "{{ url('makesession-pegawai') }}",
                             data: {
+                                _token: "{{ csrf_token() }}",
                                 username: username,
                                 nama: result.data.nama,
                                 jabatan: result.data.jabatan,
@@ -239,9 +241,10 @@
                         })
                     } else if (result.success == 'Mahasiswa') {
                         $.ajax({
-                            type: 'GET',
+                            type: 'POST',
                             url: "{{ url('makesession-mahasiswa') }}",
                             data: {
+                                _token: "{{ csrf_token() }}",
                                 username: username,
                                 nama: result.data.nama_mahasiswa,
                                 gender: result.data.jenis_kelamin,
@@ -262,9 +265,10 @@
 
                     } else if (result.success == 'Dosen') {
                         $.ajax({
-                            type: 'GET',
+                            type: 'POST',
                             url: "{{ url('makesession-dosen') }}",
                             data: {
+                                _token: "{{ csrf_token() }}",
                                 username: result.data.email_login,
                                 nama: result.data.nama_dosen,
                                 pimpinan_prodi: result.data.pimpinan_prodi,
