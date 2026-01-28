@@ -169,6 +169,8 @@
                     <ul class="nav navbar-nav">
                         @php
                             $tipe_login = strtolower(trim(Session::get('tipe') ?? ''));
+                            $kode_group = (int) (Session::get('kode_group') ?? 0);
+                            $is_superadmin = $kode_group === 1;
                         @endphp
                         @if ($tipe_login == 'pegawai' || $tipe_login == 'dosen')
                             <li>
@@ -228,7 +230,7 @@
                                                 <i class="ti-back-left text-muted mr-2"></i> Kembali ke Admin
                                             </button>
                                         </form>
-                                    @elseif (Session::get('tipe') == 'Pegawai' && in_array(Session::get('jabatan'), ['Super Admin', 'Akademik', 'Administrator']))
+                                    @elseif (Session::get('tipe') == 'Pegawai' && $is_superadmin)
                                         <div class="dropdown-divider"></div>
                                         <a class="dropdown-item" href="#" data-toggle="modal"
                                             data-target="#modal_impersonate">
@@ -286,7 +288,7 @@
                                             <i class="ti-back-left text-muted mr-2"></i> Kembali ke Admin
                                         </button>
                                     </form>
-                                @elseif (Session::get('tipe') == 'Pegawai' && in_array(Session::get('jabatan'), ['Super Admin', 'Akademik', 'Administrator']))
+                                @elseif (Session::get('tipe') == 'Pegawai' && $is_superadmin)
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="#" data-toggle="modal"
                                         data-target="#modal_impersonate">
@@ -368,8 +370,7 @@
                             </div>
                             <div class="form-group">
                                 <label>Username / NIM / Email</label>
-                                <input type="text" class="form-control" name="username"
-                                    placeholder="Masukkan username target" required>
+                                <select class="form-control" name="username" id="impersonate_username" required style="width: 100%;"></select>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -609,6 +610,59 @@
         }
 
         $(document).ready(function() {
+            function initImpersonateSelect(typeValue) {
+                var token = "{{ Session::get('token') }}";
+                if (!token) {
+                    token = localStorage.getItem('auth_token');
+                }
+                var userlogin = "{{ Session::get('username') }}";
+                var $select = $('#impersonate_username');
+                if ($select.data('select2')) {
+                    $select.select2('destroy');
+                }
+                $select.empty();
+                $select.select2({
+                    allowClear: true,
+                    placeholder: '-Cari NIM/Username/Email-',
+                    dropdownParent: $('#modal_impersonate'),
+                    minimumInputLength: 2,
+                    width: '100%',
+                    ajax: {
+                        dataType: 'json',
+                        url: "{{ url('/admin/impersonate/suggest') }}",
+                        headers: {
+                            "Authorization": token ? ('Bearer ' + token) : '',
+                            "username": userlogin
+                        },
+                        delay: 150,
+                        data: function(params) {
+                            return {
+                                q: params.term,
+                                type: typeValue
+                            };
+                        },
+                        processResults: function(data) {
+                            return {
+                                results: data || []
+                            };
+                        }
+                    },
+                    escapeMarkup: function(markup) {
+                        return markup;
+                    }
+                });
+            }
+
+            initImpersonateSelect($('#impersonate_type').val());
+
+            $('#impersonate_type').on('change', function() {
+                initImpersonateSelect($(this).val());
+            });
+
+            $('#modal_impersonate').on('shown.bs.modal', function() {
+                initImpersonateSelect($('#impersonate_type').val());
+            });
+
             $('#form_impersonate').on('submit', function(event) {
                 event.preventDefault();
                 var form = $(this);

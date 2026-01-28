@@ -207,4 +207,31 @@ class AdminImpersonationController extends Controller
 
         return response()->json(['success' => 'Berhasil kembali ke akun admin.']);
     }
+
+    public function suggest(Request $request)
+    {
+        if (!$this->canImpersonate()) {
+            return response()->json([], 200);
+        }
+
+        $token = Session::get('token');
+        $userlogin = Session::get('username');
+        if (!$token || !$userlogin) {
+            return response()->json([], 200);
+        }
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+            'username' => $userlogin,
+        ])->get(config('setting.second_url') . 'auth-suggest-user', [
+            'q' => $request->get('q'),
+            'type' => $request->get('type'),
+        ]);
+
+        if (!$response->ok()) {
+            return response()->json([], 200);
+        }
+
+        return response()->json($response->json());
+    }
 }

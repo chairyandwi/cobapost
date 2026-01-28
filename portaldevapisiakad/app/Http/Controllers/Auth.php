@@ -245,6 +245,87 @@ class Auth extends Controller
 
         return response()->json(['error' => 'Tipe user tidak valid.']);
     }
+
+    public function suggestUser(Request $request)
+    {
+        $header = $request->header('Authorization', '');
+        if (!\Illuminate\Support\Str::startsWith($header, 'Bearer ')) {
+            return response()->json([], 200);
+        }
+
+        $token = \Illuminate\Support\Str::substr($header, 7);
+        try {
+            $decoded = JWT::decode($token, new Key(config('jwt.key'), 'HS256'));
+            $adminUsername = $decoded->sub ?? '';
+        } catch (\Exception $e) {
+            return response()->json([], 200);
+        }
+
+        if ($adminUsername === '') {
+            return response()->json([], 200);
+        }
+
+        $admin = DB::connection('mysql')->table('user')->where('username', $adminUsername)->first();
+        $adminGroup = (int) ($admin->kode_group ?? 0);
+        if (!$admin || $adminGroup !== 1) {
+            return response()->json([], 200);
+        }
+
+        $type = trim((string) $request->input('type', ''));
+        $q = trim((string) $request->input('q', ''));
+        if (strlen($q) < 2) {
+            return response()->json([], 200);
+        }
+
+        if ($type === 'Mahasiswa') {
+            $rows = DB::connection('mysql')->table('akd_mahasiswa')
+                ->selectRaw("nim as id, CONCAT_WS(' - ', nim, nama_mahasiswa) as text")
+                ->where(function ($query) use ($q) {
+                    $query->where('nim', 'like', '%' . $q . '%')
+                        ->orWhere('nama_mahasiswa', 'like', '%' . $q . '%')
+                        ->orWhere('no_pendaftaran', 'like', '%' . $q . '%');
+                })
+                ->orderBy('tahun_angkatan', 'desc')
+                ->orderBy('nim', 'desc')
+                ->limit(20)
+                ->get();
+
+            return response()->json($rows);
+        }
+
+        if ($type === 'Dosen') {
+            $rows = DB::connection('mysql')->table('user_dosen')
+                ->join('simpeg_pegawai', 'user_dosen.id_pegawai', '=', 'simpeg_pegawai.id')
+                ->selectRaw("user_dosen.email_login as id, CONCAT_WS(' - ', user_dosen.email_login, CONCAT_WS(' ', simpeg_pegawai.gelar_depan, simpeg_pegawai.nama, simpeg_pegawai.gelar_belakang)) as text")
+                ->where(function ($query) use ($q) {
+                    $query->where('user_dosen.email_login', 'like', '%' . $q . '%')
+                        ->orWhere('simpeg_pegawai.nama', 'like', '%' . $q . '%')
+                        ->orWhere('simpeg_pegawai.email', 'like', '%' . $q . '%')
+                        ->orWhere('simpeg_pegawai.email_up', 'like', '%' . $q . '%');
+                })
+                ->orderBy('simpeg_pegawai.nama')
+                ->limit(20)
+                ->get();
+
+            return response()->json($rows);
+        }
+
+        if ($type === 'Pegawai') {
+            $rows = DB::connection('mysql')->table('user')
+                ->selectRaw("username as id, CONCAT_WS(' - ', username, nama, jabatan) as text")
+                ->where(function ($query) use ($q) {
+                    $query->where('username', 'like', '%' . $q . '%')
+                        ->orWhere('nama', 'like', '%' . $q . '%');
+                })
+                ->orderBy('username')
+                ->limit(20)
+                ->get();
+
+            return response()->json($rows);
+        }
+
+        return response()->json([], 200);
+    }
     private function checkDosenDataCompleteness($data)
     {
         $requiredFields = [

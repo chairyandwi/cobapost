@@ -450,24 +450,3 @@
 
                         </ul>
                     </li>
-
-                    @if (Session::get('impersonating'))
-                        <li class="treeview">
-                            <a href="javascript:void(0)">
-                                <form class="form-stop-impersonate d-inline" method="POST"
-                                    action="{{ route('admin.impersonate.stop') }}">
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        Kembali ke Admin
-                                    </button>
-                                </form>
-                            </a>
-                        </li>
-                    @elseif (Session::get('tipe') == 'Pegawai' && in_array(Session::get('jabatan'), ['Super Admin', 'Akademik', 'Administrator']))
-                        <li class="treeview">
-                            <a href="javascript:void(0)" data-toggle="modal" data-target="#modal_impersonate">
-                                <i class="fa fa-user-secret"><span class="path1"></span><span class="path2"></span></i>
-                                <span>Login As</span>
-                            </a>
-                        </li>
-                    @endif
