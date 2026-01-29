@@ -2229,6 +2229,12 @@ class Akademik extends Controller
         $datalap_ipk_Mahasiswa_detail = $this->akademik->lap_ipk_Mahasiswa_detail($request);
         return $datalap_ipk_Mahasiswa_detail;
     }
+
+    public function laporan_terancam_do(Request $request)
+    {
+        $data = $this->akademik->laporan_terancam_do($request);
+        return $data;
+    }
     public function forminputcamaba(Request $request)
     {
         $dataforminputcamaba = $this->akademik->forminputcamaba($request);

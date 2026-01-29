@@ -3653,6 +3653,182 @@ ORDER BY status_urutan ASC, a.tahun_angkatan DESC;
         ]);
     }
 
+    public function laporan_terancam_do(Request $request)
+    {
+        $tahun = $request->tahun;
+        $semester = $request->semester;
+
+        if (!$tahun || !$semester) {
+            return [];
+        }
+
+        // Periode akademik: Ganjil (semester 1) Juli-Des, Genap (semester 2) Jan-Jun
+        $periodeStart = ((int) $semester === 1)
+            ? $tahun . '-07-01'
+            : $tahun . '-01-01';
+        $periodeEnd = ((int) $semester === 1)
+            ? $tahun . '-12-31'
+            : $tahun . '-06-30';
+
+        $sql = "
+            SELECT
+                m.nim,
+                m.nama_mahasiswa,
+                ps.nama_program_studi,
+                m.tahun_angkatan,
+                COALESCE(
+                    c.tanggal_diterima,
+                    c.tanggal_pendaftaran,
+                    m.tgl_registrasi,
+                    STR_TO_DATE(CONCAT(
+                        CASE
+                            WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
+                            WHEN LENGTH(m.tahun_angkatan) = 2 THEN
+                                CASE
+                                    WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
+                                    ELSE CONCAT('20', m.tahun_angkatan)
+                                END
+                            WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
+                            ELSE LEFT(m.tahun_angkatan, 4)
+                        END, '-07-01'
+                    ), '%Y-%m-%d')
+                ) AS tanggal_diterima,
+                IFNULL(cuti.cuti_semester, 0) AS total_cuti_semester,
+                m.lulus,
+                CASE
+                    WHEN m.lulus = '0' THEN 'Aktif'
+                    WHEN m.lulus = '2' THEN 'Mengundurkan Diri'
+                    ELSE 'Tidak Aktif'
+                END AS status_mahasiswa,
+                DATE_ADD(
+                    COALESCE(
+                        c.tanggal_diterima,
+                        c.tanggal_pendaftaran,
+                        m.tgl_registrasi,
+                        STR_TO_DATE(CONCAT(
+                            CASE
+                                WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
+                                WHEN LENGTH(m.tahun_angkatan) = 2 THEN
+                                    CASE
+                                        WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
+                                        ELSE CONCAT('20', m.tahun_angkatan)
+                                    END
+                                WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
+                                ELSE LEFT(m.tahun_angkatan, 4)
+                            END, '-07-01'
+                        ), '%Y-%m-%d')
+                    ),
+                    INTERVAL (72 + IFNULL(cuti.cuti_semester, 0) * 6) MONTH
+                ) AS batas_awal_terancam,
+                DATE_ADD(
+                    COALESCE(
+                        c.tanggal_diterima,
+                        c.tanggal_pendaftaran,
+                        m.tgl_registrasi,
+                        STR_TO_DATE(CONCAT(
+                            CASE
+                                WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
+                                WHEN LENGTH(m.tahun_angkatan) = 2 THEN
+                                    CASE
+                                        WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
+                                        ELSE CONCAT('20', m.tahun_angkatan)
+                                    END
+                                WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
+                                ELSE LEFT(m.tahun_angkatan, 4)
+                            END, '-07-01'
+                        ), '%Y-%m-%d')
+                    ),
+                    INTERVAL (84 + IFNULL(cuti.cuti_semester, 0) * 6) MONTH
+                ) AS batas_akhir_studi
+            FROM akd_mahasiswa m
+            LEFT JOIN adm_camaba c ON c.no_pendaftaran = m.no_pendaftaran
+            LEFT JOIN akd_program_studi ps ON ps.kode_program_studi = m.kode_program_studi
+            LEFT JOIN (
+                SELECT nim, COUNT(DISTINCT CONCAT(tahun_akademik, '-', semester)) AS cuti_semester
+                FROM akd_detail_cuti_mahasiswa
+                WHERE status_validasi LIKE 'Diterima%'
+                GROUP BY nim
+            ) cuti ON cuti.nim = m.nim
+            WHERE m.lulus = '0'
+              AND COALESCE(
+                    c.tanggal_diterima,
+                    c.tanggal_pendaftaran,
+                    m.tgl_registrasi,
+                    STR_TO_DATE(CONCAT(
+                        CASE
+                            WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
+                            WHEN LENGTH(m.tahun_angkatan) = 2 THEN
+                                CASE
+                                    WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
+                                    ELSE CONCAT('20', m.tahun_angkatan)
+                                END
+                            WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
+                            ELSE LEFT(m.tahun_angkatan, 4)
+                        END, '-07-01'
+                    ), '%Y-%m-%d')
+                  ) IS NOT NULL
+              AND DATE_ADD(
+                    COALESCE(
+                        c.tanggal_diterima,
+                        c.tanggal_pendaftaran,
+                        m.tgl_registrasi,
+                        STR_TO_DATE(CONCAT(
+                            CASE
+                                WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
+                                WHEN LENGTH(m.tahun_angkatan) = 2 THEN
+                                    CASE
+                                        WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
+                                        ELSE CONCAT('20', m.tahun_angkatan)
+                                    END
+                                WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
+                                ELSE LEFT(m.tahun_angkatan, 4)
+                            END, '-07-01'
+                        ), '%Y-%m-%d')
+                    ),
+                    INTERVAL (72 + IFNULL(cuti.cuti_semester, 0) * 6) MONTH
+                  ) <= ?
+              AND DATE_ADD(
+                    COALESCE(
+                        c.tanggal_diterima,
+                        c.tanggal_pendaftaran,
+                        m.tgl_registrasi,
+                        STR_TO_DATE(CONCAT(
+                            CASE
+                                WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
+                                WHEN LENGTH(m.tahun_angkatan) = 2 THEN
+                                    CASE
+                                        WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
+                                        ELSE CONCAT('20', m.tahun_angkatan)
+                                    END
+                                WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
+                                ELSE LEFT(m.tahun_angkatan, 4)
+                            END, '-07-01'
+                        ), '%Y-%m-%d')
+                    ),
+                    INTERVAL (84 + IFNULL(cuti.cuti_semester, 0) * 6) MONTH
+                  ) >= ?
+            ORDER BY COALESCE(
+                c.tanggal_diterima,
+                c.tanggal_pendaftaran,
+                m.tgl_registrasi,
+                STR_TO_DATE(CONCAT(
+                    CASE
+                        WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
+                        WHEN LENGTH(m.tahun_angkatan) = 2 THEN
+                            CASE
+                                WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
+                                ELSE CONCAT('20', m.tahun_angkatan)
+                            END
+                        WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
+                        ELSE LEFT(m.tahun_angkatan, 4)
+                    END, '-07-01'
+                ), '%Y-%m-%d')
+            ) ASC
+        ";
+
+        return DB::select($sql, [$periodeEnd, $periodeStart]);
+    }
+
 
     public function lap_ipk_Mahasiswa_detail1(Request $request)
     {
