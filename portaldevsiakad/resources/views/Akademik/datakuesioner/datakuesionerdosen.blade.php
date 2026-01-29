@@ -372,14 +372,12 @@
                         {
                             data: null,
                             render: function(data, type, full, meta) {
-                                if (full.id_kuesioner < '0') {
-                                    return '<a href="javascript:void(0)" class="text-primary mr-10" id="bt_edit2" data-toggle="tooltip" data-original-title="Edit"><i class="ti-marker-alt"></i></a>';
-                                } else {
-                                    return '<a href="javascript:void(0)" class="text-primary mr-10" id="bt_edit2" data-toggle="tooltip" data-original-title="Edit"><i class="ti-marker-alt"></i></a> | <a href="javascript:void(0)" class="text-danger del" data-id="' +
+                                if (full.id_kuesioner) {
+                                    return '<a href="javascript:void(0)" class="text-danger del" data-id="' +
                                         full.id_kuesioner +
                                         '" data-original-title="Delete" data-toggle="tooltip"><i class="ti-trash"></i></a>';
-
                                 }
+                                return '';
                             }
                         },
 

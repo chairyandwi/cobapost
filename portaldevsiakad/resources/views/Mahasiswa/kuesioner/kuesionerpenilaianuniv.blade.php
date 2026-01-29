@@ -1,6 +1,76 @@
 @extends('layout')
 
 @section('content')
+@section('css')
+    <style>
+        .survey-modal .modal-header {
+            background: #0d6efd;
+            color: #fff;
+            border-bottom: 0;
+            padding: 14px 18px;
+        }
+        .survey-modal .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .survey-modal .close {
+            color: #fff;
+            opacity: 0.9;
+        }
+        .survey-modal .modal-body {
+            padding: 16px 18px 6px;
+        }
+        .survey-info {
+            background: #f5f7fb;
+            border: 1px solid #e6ecf3;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+        .survey-table th,
+        .survey-table td {
+            vertical-align: middle;
+        }
+        .survey-table thead th {
+            background: #f0f4ff;
+            color: #1f2937;
+            border-top: 1px solid #e6ecf3;
+            border-bottom: 1px solid #e6ecf3;
+            font-weight: 600;
+        }
+        .survey-table tbody tr:nth-child(even) {
+            background: #fafbff;
+        }
+        .survey-table .question {
+            color: #334155;
+            font-size: 13px;
+        }
+        .survey-hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        .survey-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .survey-legend .chip {
+            background: #eef2ff;
+            color: #1f2a44;
+            border: 1px solid #dbe4ff;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .survey-modal .modal-footer {
+            border-top: 0;
+            padding: 10px 18px 18px;
+        }
+    </style>
+@endsection
     <div class="container-full">
         <div class="content-header">
             <div class="d-flex align-items-center">
@@ -129,7 +199,7 @@
 
             {{-- modal edit --}}
 
-            <div class="modal fade bs-example-modal-lg" id="modal_edit">
+            <div class="modal fade bs-example-modal-lg survey-modal" id="modal_edit">
                 <div class="modal-dialog modal-lg" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
@@ -139,6 +209,16 @@
                         </div>
                         <form id="form_edit" method="POST">
                             <div class="modal-body">
+                                <div class="survey-hint">
+                                    Pilih nilai 1–5 untuk setiap pertanyaan.
+                                    <div class="survey-legend">
+                                        <span class="chip">1 — Sangat Kurang</span>
+                                        <span class="chip">2 — Kurang</span>
+                                        <span class="chip">3 — Cukup</span>
+                                        <span class="chip">4 — Baik</span>
+                                        <span class="chip">5 — Sangat Baik</span>
+                                    </div>
+                                </div>
                                 <div class="form-group">
                                     <input class="form-control" type="hidden" name="eidheregitrasi" id="eidheregitrasi"
                                         placeholder="ID Kurikulum">
@@ -146,7 +226,8 @@
                                         placeholder="ID Kurikulum">
                                 </div>
                                 <div class="table-responsive">
-                                    <table id="tbpertanyaankuesioner" class="table table-hover table-sm" width="100%">
+                                    <table id="tbpertanyaankuesioner" class="table table-hover table-sm survey-table"
+                                        width="100%">
                                         <thead class="bg-secondary">
                                             <tr>
                                                 <th rowspan="2" style="text-align:center">No</th>
@@ -224,7 +305,8 @@
                         }
                     },
                     {
-                        data: "pertanyaan_univ"
+                        data: "pertanyaan_univ",
+                        className: 'question'
                     },
                     ...[1, 2, 3, 4, 5].map(function(val) {
                         return {

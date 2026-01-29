@@ -3559,7 +3559,7 @@ class Akademik extends Controller
             akd_heregistrasi.nim AS nim_mhs,
             akd_mahasiswa.nama_mahasiswa AS nama_mhs,
             akd_mahasiswa.semester AS smt_mhs,
-            akd_kuesioner_dosen.nilai AS nilai_kuesioner,
+            ROUND(COALESCE(AVG(akd_kuesioner_dosen.nilai), 0) * 20, 2) AS nilai_kuesioner,
             MAX(akd_kuesioner_dosen.id_kuesioner) AS id_kuesioner
         FROM akd_detail_krs
         JOIN akd_krs ON akd_krs.id_krs = akd_detail_krs.id_krs

@@ -145,7 +145,7 @@
             </ul>
         </li>
 
-        {{-- <li class="treeview">
+        <li class="treeview">
             <a href="#">
                 <i class="fa fa-list-alt"><span class="path1"></span><span
                         class="path2"></span></i><span>Kuesioner</span>
@@ -167,7 +167,7 @@
                 <i class="fa fa-question-circle"><span class="path1"></span><span class="path2"></span></i>
                 <span>Bantuan</span>
             </a>
-        </li> --}}
+        </li>
     </ul>
 </nav>
 @section('script-advanced')

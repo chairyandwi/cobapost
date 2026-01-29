@@ -1,6 +1,96 @@
 @extends('layout')
 
 @section('content')
+@section('css')
+    <style>
+        .survey-modal .modal-header {
+            background: #0d6efd;
+            color: #fff;
+            border-bottom: 0;
+            padding: 14px 18px;
+        }
+        .survey-modal .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .survey-modal .close {
+            color: #fff;
+            opacity: 0.9;
+        }
+        .survey-modal .modal-body {
+            padding: 16px 18px 6px;
+        }
+        .survey-info {
+            background: #f5f7fb;
+            border: 1px solid #e6ecf3;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+        .survey-info .meta {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        .survey-table th,
+        .survey-table td {
+            vertical-align: middle;
+        }
+        .survey-table thead th {
+            background: #f0f4ff;
+            color: #1f2937;
+            border-top: 1px solid #e6ecf3;
+            border-bottom: 1px solid #e6ecf3;
+            font-weight: 600;
+        }
+        .survey-scale {
+            display: inline-flex;
+            gap: 8px;
+        }
+        .survey-scale .scale-item {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid #cfd8e3;
+            font-size: 12px;
+            color: #334155;
+            background: #fff;
+        }
+        .survey-table tbody tr:nth-child(even) {
+            background: #fafbff;
+        }
+        .survey-table .question {
+            color: #334155;
+            font-size: 13px;
+        }
+        .survey-hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        .survey-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .survey-legend .chip {
+            background: #eef2ff;
+            color: #1f2a44;
+            border: 1px solid #dbe4ff;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .survey-modal .modal-footer {
+            border-top: 0;
+            padding: 10px 18px 18px;
+        }
+    </style>
+@endsection
     <div class="container-full">
         <div class="content-header">
             <div class="d-flex align-items-center">
@@ -122,29 +212,34 @@
 
             {{-- modal edit --}}
 
-            <div class="modal fade bs-example-modal-lg" id="modal_edit">
+            <div class="modal fade bs-example-modal-lg survey-modal" id="modal_edit">
                 <div class="modal-dialog modal-lg" role="document">
                     <div class="box modal-content">
-                        <div class="modal-header box-body ribbon-box">
-                            <div class="ribbon ribbon-info">Penilaian Kuesioner Dosen</div>
+                        <div class="modal-header">
+                            <h4 class="modal-title">Penilaian Kuesioner Dosen</h4>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span></button>
                         </div>
                         <form id="form_edit" method="POST">
                             <div class="modal-body">
-                                <div class="box">
-                                    <div class="box-body p-0">
-                                        <div class="media-list bb-1 bb-dashed border-light">
-                                            <div class="media-body">
-                                                <p class="font-size-16">
-                                                    Matakuliah : <a class="hover-primary" href="#"><strong><span
-                                                                id="enama_matkul"></span></strong> (<span
-                                                            id="esks"></span> Sks)</a>
-                                                </p>
-                                                <i class="glyphicon glyphicon-user"></i> <strong><span
-                                                        id="edosen1"></span></strong><br>
-                                            </div>
-                                        </div>
+                                <div class="survey-info">
+                                    <div class="meta">Matakuliah</div>
+                                    <div class="font-weight-600">
+                                        <span id="enama_matkul"></span> (<span id="esks"></span> SKS)
+                                    </div>
+                                    <div class="meta mt-1">Dosen</div>
+                                    <div class="font-weight-600">
+                                        <i class="glyphicon glyphicon-user"></i> <span id="edosen1"></span>
+                                    </div>
+                                </div>
+                                <div class="survey-hint">
+                                    Pilih nilai 1–5 untuk setiap pertanyaan.
+                                    <div class="survey-legend">
+                                        <span class="chip">1 — Sangat Kurang</span>
+                                        <span class="chip">2 — Kurang</span>
+                                        <span class="chip">3 — Cukup</span>
+                                        <span class="chip">4 — Baik</span>
+                                        <span class="chip">5 — Sangat Baik</span>
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -156,7 +251,8 @@
                                         placeholder="ID Kurikulum">
                                 </div>
                                 <div class="table-responsive">
-                                    <table id="tbpertanyaankuesioner" class="table table-hover table-sm" width="100%">
+                                    <table id="tbpertanyaankuesioner" class="table table-hover table-sm survey-table"
+                                        width="100%">
                                         <thead class="bg-secondary">
                                             <tr>
                                                 <th rowspan="2" style="text-align:center">No</th>
@@ -235,7 +331,8 @@
                         }
                     },
                     {
-                        data: "pertanyaan_dosen"
+                        data: "pertanyaan_dosen",
+                        className: 'question'
                     },
                     ...[1, 2, 3, 4, 5].map(function(val) {
                         return {
