@@ -797,6 +797,8 @@ class Makademik extends Model
     public function list_mhs_inputnilai(Request $request)
     {
         $idKelas = $request->id_kelas;
+        $isKelas = DB::table('akd_kelas_kuliah')->where('id_kelas', $idKelas)->exists();
+        $where = $isKelas ? 'a.id_kelas = ?' : 'd.id_tawar = ?';
         $columns = $this->getAkdDetailKrsColumns();
         $nilaiTugas = $this->pickDetailKrsColumn($columns, ['nilai_tugas', 'nilai_tugas_angka', 'nilai_tgs'], 'nilai_tugas');
         $nilaiUts = $this->pickDetailKrsColumn($columns, ['nilai_uts', 'nilai_uts_angka', 'nilai_uts1'], 'nilai_uts');
@@ -816,8 +818,8 @@ class Makademik extends Model
         JOIN akd_kelas_kuliah d ON a.id_kelas = d.id_kelas
         JOIN akd_penawaran_matakuliah f ON f.id_tawar = d.id_tawar
         JOIN akd_matakuliah g ON g.id_matakuliah = f.id_matakuliah
-        WHERE a.id_kelas='" . $idKelas . "' OR d.id_tawar='" . $idKelas . "'
-        ORDER BY hr.nim");
+        WHERE {$where}
+        ORDER BY hr.nim", [$idKelas]);
 
         return $daftar_mahasiswa;
     }
@@ -6315,6 +6317,8 @@ WHERE
     public function info_kelas_nilai(Request $request)
     {
         $idKelas = $request->id_kelas;
+        $isKelas = DB::table('akd_kelas_kuliah')->where('id_kelas', $idKelas)->exists();
+        $where = $isKelas ? 'd.id_kelas = ?' : 'd.id_tawar = ?';
         $info = DB::select("SELECT d.id_kelas, d.nama_kelas, f.tahun, f.semester, f.smt_matakuliah, f.sks_matakuliah AS sks_penawaran,
         g.kode_matakuliah, g.nama_matakuliah, g.sks_matakuliah, ps.nama_program_studi, ps.kode_prodi_forlab, fak.nama_fakultas,
         CONCAT_WS('', dosen1.gelar_depan, dosen1.nama, dosen1.gelar_belakang) AS dosen1,
@@ -6326,7 +6330,7 @@ WHERE
         JOIN akd_fakultas fak ON fak.kode_fakultas = ps.kode_fakultas
         LEFT JOIN simpeg_pegawai dosen1 ON dosen1.id = f.kode_dosen
         LEFT JOIN simpeg_pegawai dosen2 ON dosen2.id = f.kode_dosen2
-        WHERE d.id_kelas = '$idKelas' OR d.id_tawar = '$idKelas' LIMIT 1");
+        WHERE {$where} LIMIT 1", [$idKelas]);
 
         return $info;
     }
