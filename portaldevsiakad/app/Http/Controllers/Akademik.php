@@ -945,7 +945,7 @@ class Akademik extends Controller
         $periode_label = ($tahun && $semester) ? $tahun . ' / ' . $semester : '-';
 
         $pdf = Pdf::loadView('Akademik/cetak/cetaklaporanterancamdo', compact('title', 'data', 'tanggal_cetak', 'periode_label', 'error'))
-            ->setPaper('A4', 'portrait');
+            ->setPaper('A4', 'landscape');
 
         return $pdf->stream('Laporan_Terancam_DO.pdf');
     }

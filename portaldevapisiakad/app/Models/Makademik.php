@@ -3676,6 +3676,7 @@ ORDER BY status_urutan ASC, a.tahun_angkatan DESC;
                 m.nama_mahasiswa,
                 ps.nama_program_studi,
                 m.tahun_angkatan,
+                CONCAT_WS(' ', dp.gelar_depan, dp.nama, dp.gelar_belakang) AS dosen_pembimbing_akademik,
                 COALESCE(
                     c.tanggal_diterima,
                     c.tanggal_pendaftaran,
@@ -3743,6 +3744,7 @@ ORDER BY status_urutan ASC, a.tahun_angkatan DESC;
             FROM akd_mahasiswa m
             LEFT JOIN adm_camaba c ON c.no_pendaftaran = m.no_pendaftaran
             LEFT JOIN akd_program_studi ps ON ps.kode_program_studi = m.kode_program_studi
+            LEFT JOIN simpeg_pegawai dp ON dp.id = m.id_dosen_wali
             LEFT JOIN (
                 SELECT nim, COUNT(DISTINCT CONCAT(tahun_akademik, '-', semester)) AS cuti_semester
                 FROM akd_detail_cuti_mahasiswa

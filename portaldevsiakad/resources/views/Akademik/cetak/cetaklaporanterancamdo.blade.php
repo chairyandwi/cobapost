@@ -109,19 +109,20 @@
             <table class="report-table" border='1' rules='all'>
                 <thead>
                     <tr>
-                        <td colspan='10' style='border-top:2px solid black;'></td>
+                        <td colspan='11' style='border-top:2px solid black;'></td>
                     </tr>
                     <tr>
                         <td style='width:4%;text-align:center;'>No</td>
-                        <td style='width:10%;text-align:center;'>NIM</td>
-                        <td style='width:18%;padding-left:5px;'>Nama</td>
-                        <td style='width:14%;text-align:center;'>Program Studi</td>
+                        <td style='width:9%;text-align:center;'>NIM</td>
+                        <td style='width:16%;padding-left:5px;'>Nama</td>
+                        <td style='width:12%;text-align:center;'>Program Studi</td>
                         <td style='width:6%;text-align:center;'>Tahun Angkatan</td>
                         <td style='width:6%;text-align:center;'>Status</td>
-                        <td style='width:10%;text-align:center;'>Tanggal Diterima</td>
-                        <td style='width:8%;text-align:center;'>Total Cuti (Semester)</td>
-                        <td style='width:12%;text-align:center;'>Batas Awal Terancam</td>
-                        <td style='width:12%;text-align:center;'>Batas Akhir Studi</td>
+                        <td style='width:12%;text-align:center;'>Dosen Pembimbing Akademik</td>
+                        <td style='width:9%;text-align:center;'>Tanggal Diterima</td>
+                        <td style='width:6%;text-align:center;'>Total Cuti (Semester)</td>
+                        <td style='width:10%;text-align:center;'>Batas Awal Terancam</td>
+                        <td style='width:10%;text-align:center;'>Batas Akhir Studi</td>
                     </tr>
                 </thead>
                 <tbody>
@@ -133,6 +134,7 @@
                             <td style="padding-left:5px;">{{ $row['nama_program_studi'] ?? $row->nama_program_studi ?? '-' }}</td>
                             <td style="text-align:center;">{{ $row['tahun_angkatan'] ?? $row->tahun_angkatan ?? '-' }}</td>
                             <td style="text-align:center;">{{ $row['status_mahasiswa'] ?? $row->status_mahasiswa ?? '-' }}</td>
+                            <td style="padding-left:5px;">{{ $row['dosen_pembimbing_akademik'] ?? $row->dosen_pembimbing_akademik ?? '-' }}</td>
                             <td style="text-align:center;">{{ $row['tanggal_diterima'] ?? $row->tanggal_diterima ?? '-' }}</td>
                             <td style="text-align:center;">{{ $row['total_cuti_semester'] ?? $row->total_cuti_semester ?? 0 }}</td>
                             <td style="text-align:center;">{{ $row['batas_awal_terancam'] ?? $row->batas_awal_terancam ?? '-' }}</td>
