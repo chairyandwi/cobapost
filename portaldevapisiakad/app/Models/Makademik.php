@@ -3276,10 +3276,10 @@ ORDER BY status_urutan ASC, a.tahun_angkatan DESC;
             'kode_fakultas' => $request->nama_fakultas,
             'kode_group'    => $request->kode_group,
             'input_date'    => now(),
+            'last_update'   => now(),
             'created_at'    => now(),
             'jabatan'       => $jabatan,
-            'name_created' => $sessionNama,
-            'aktif'       => '1'
+            'aktif'       => 1
         ]);
 
         return $simpanuser;
@@ -3304,8 +3304,8 @@ ORDER BY status_urutan ASC, a.tahun_angkatan DESC;
                 'kode_fakultas'  =>  $request->efakultas,
                 'jabatan'       => $jabatan,
                 'aktif'       => $request->eaktif,
-                'updated_at'       => now(),
-                'name_updated' => $request->name_updated
+                'last_update'       => now(),
+                'updated_at'       => now()
             ]);
         return $edituser;
     }
