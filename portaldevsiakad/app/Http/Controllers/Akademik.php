@@ -664,6 +664,42 @@ class Akademik extends Controller
         return view('Akademik/printout/transkipnilai', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'session_tahun', 'session_semester', 'session_nama_tahunakademik'));
     }
 
+    public function transkipict()
+    {
+
+        if (Session::has('session_tahun')) {
+            $session_tahun = Session::get('session_tahun');
+        } else {
+            $session_tahun = '';
+        }
+        if (Session::has('session_semester')) {
+            $session_semester = Session::get('session_semester');
+        } else {
+            $session_semester = '';
+        }
+        if (Session::has('session_nama_tahunakademik')) {
+            $session_nama_tahunakademik = Session::get('session_nama_tahunakademik');
+        } else {
+            $session_nama_tahunakademik = '';
+        }
+        $session_kode_fakultas = (Session::has('kode_fakultas')) ? Session::get('kode_fakultas') : '';
+
+
+        $title = "Daftar Hadir Kuliah";
+        $parent_breadcrumb = "Perkuliahan";
+        $child_breadcrumb = "Daftar Hadir Kuliah";
+
+        $title = "Akademik SIAKAD UP45";
+        return view('Akademik/printout/transkipict', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'session_tahun', 'session_semester', 'session_nama_tahunakademik'));
+    }
+    public function transkipictdetail($nim)
+    {
+        $title = "Detail Transkip ICT";
+        $parent_breadcrumb = "Ijazah/Transkrip";
+        $child_breadcrumb = "Detail Transkip ICT";
+        return view('Akademik/printout/transkipict_detail', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'nim'));
+    }
+
     public function transkipakademik()
     {
 
@@ -724,6 +760,13 @@ class Akademik extends Controller
 
         $title = "Cetak Transkip Akademik";
         return view('Akademik/cetak/cetaktranskipakademik', compact('title', 'nim'));
+    }
+    public function cetaktranskipict($a)
+    {
+        $nim = $a;
+
+        $title = "Cetak Transkip ICT";
+        return view('Akademik/cetak/cetaktranskipict', compact('title', 'nim'));
     }
     public function cetaktranskipakademikinggris($a)
     {

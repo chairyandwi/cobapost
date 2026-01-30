@@ -204,6 +204,8 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/akademik/laporan/dispensasi", "Akademik@dispensasi")->name('dispensasi');
         Route::get("/akademik/calonmhsbaru/form-input-camaba/{id}", "Akademik@forminputcamaba")->name('forminputcamaba');
         Route::get("/akademik/transkipnilai", "Akademik@transkipnilai")->name('aktranskipnilai');
+        Route::get("/akademik/transkipict", "Akademik@transkipict")->name('aktranskipict');
+        Route::get("/akademik/transkipict-detail/{nim}", "Akademik@transkipictdetail")->name('aktranskipictdetail');
         Route::get("/akademik/transkipakademik", "Akademik@transkipakademik")->name('aktranskipakademik');
         Route::get("/akademik/datamenurpl", "Akademik@datamenurpl")->name('datamenurpl');
         Route::get("/akademik/datamenurplmhs", "Akademik@datamenurplmhs")->name('datamenurplmhs');
@@ -219,6 +221,7 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/akademik/gantipassword", "Akademik@gantipassword")->name('gantipassword');
         // Route::get("/akademik/cetak/cetakkartuhasilstudi/{a}/{b}/{c}", "akademik@cetakkhs")->name('cetakkhs');
         Route::get("/akademik/cetak/cetaktranskipnilai/{a}", "Akademik@cetaktranskipnilai")->name('cetaktranskipnilai');
+        Route::get("/akademik/cetak/cetaktranskipict/{a}", "Akademik@cetaktranskipict")->name('cetaktranskipict');
         Route::get("/akademik/calonmhsbaru/edit-mahasiswabaru/{id_camaba}", "Akademik@editmaba")->name('editmaba');
         Route::get("/akademik/mahasiswa/form-input-nilai/{id}/{kode_program_studi}", "Akademik@inputnilaimahasiswa")->name('inputnilaimahasiswa');
         Route::get("/akademik/krsmahasiswa", "Akademik@krsmahasiswa")->name('akkrsmahasiswa');

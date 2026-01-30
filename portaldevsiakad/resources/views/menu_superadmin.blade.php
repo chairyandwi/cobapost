@@ -330,6 +330,11 @@
                                             class="path1"></span><span class="path2"></span></i>Transkip
                                     Nilai</a>
                             </li>
+                            <li class="{{ request()->is('akademik/transkipict') ? 'active' : '' }}">
+                                <a href="{{ url('akademik/transkipict') }}"><i class="icon-Commit"><span
+                                            class="path1"></span><span class="path2"></span></i>Transkip
+                                    ICT</a>
+                            </li>
                             <li class="{{ request()->is('akademik/transkipakademik') ? 'active' : '' }}">
                                 <a href="{{ url('akademik/transkipakademik') }}"><i class="icon-Commit"><span
                                             class="path1"></span><span class="path2"></span></i>Transkip
