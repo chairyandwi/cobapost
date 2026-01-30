@@ -1,6 +1,24 @@
 @extends('layout')
 
 @section('content')
+@section('css')
+    <style>
+        .filter-row .form-group {
+            margin-bottom: 0;
+        }
+        .filter-row label {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .dataTables_length select {
+            width: 90px;
+            min-width: 90px;
+            padding-right: 24px;
+            text-align: left;
+            text-align-last: left;
+        }
+    </style>
+@endsection
     <div class="container-full">
         <div class="content-header">
             <div class="d-flex align-items-center">
@@ -28,29 +46,19 @@
                         </div> <!-- end box-body-->
                     </div>
                     <div class="box-header no-border">
-                        <div class="row">
-                            <div class="col-sm-2">
-                                <label for="tahunangkatan">&emsp;&emsp;&emsp;Tahun Angkatan :</label>
-                            </div>
-                            <div class="col-sm-2">
+                        <div class="row filter-row align-items-end">
+                            <div class="col-sm-3">
                                 <div class="form-group">
+                                    <label for="tahunangkatan">Tahun Angkatan</label>
                                     <select class="form-control" name="tahunangkatan" id="tahunangkatan">
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-sm-2">
-                                <label for="prgstudi">&emsp;&emsp;&emsp;Program Studi :</label>
-                            </div>
-                            <div class="col-sm-3">
+                            <div class="col-sm-4">
                                 <div class="form-group">
+                                    <label for="programstudi">Program Studi</label>
                                     <select class="form-control" name="programstudi" id="programstudi">
                                     </select>
-                                </div>
-                            </div>
-                            <div class="col-sm-3">
-                                <div class="text-center">
-                                    <button type="button" class="btn btn-warning btn-sm float-right" data-toggle="modal"
-                                        data-target="#modal_add"><i class="fa fa-print"></i> Export to Excel</button>
                                 </div>
                             </div>
                         </div>
@@ -1932,6 +1940,7 @@
                     })
                 });
             }
+
 
             $('#kgtdaftarmahasiswa tbody').on('click', '#bt_edit2', function() {
                 $tr = $(this).closest('tr');

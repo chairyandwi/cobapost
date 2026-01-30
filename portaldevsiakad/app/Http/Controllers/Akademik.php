@@ -950,6 +950,7 @@ class Akademik extends Controller
         return $pdf->stream('Laporan_Terancam_DO.pdf');
     }
 
+
     private function fetchLaporanTerancamDo($tahun, $semester)
     {
         $token = Session::get('token');
