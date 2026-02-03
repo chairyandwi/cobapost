@@ -2121,12 +2121,28 @@ class Akademik extends Controller
     }
     public function ubahstatus_user(Request $request)
     {
+        $validation = Validator::make($request->all(), [
+            'id_user' => 'required',
+            'send_value' => 'required'
+        ]);
+
+        if ($validation->fails()) {
+            return response()->json(['error' => $validation->errors()->all()]);
+        }
+
         $ubahstatususer = DB::table('user')
             ->where('id_user', $request->id_user)
             ->update([
-                'aktif'  =>  $request->send_value
+                'aktif'  =>  $request->send_value,
+                'last_update' => now(),
+                'updated_at' => now()
             ]);
-        return $ubahstatususer;
+
+        if ($ubahstatususer) {
+            return response()->json(['success' => 'Status user berhasil diubah.']);
+        }
+
+        return response()->json(['error' => 'Status user gagal diubah.']);
     }
     // Daftar Hadir Kuliah
     public function daftarhadirkuliah(Request $request)
@@ -2212,6 +2228,12 @@ class Akademik extends Controller
     {
         $datalap_ipk_Mahasiswa_detail = $this->akademik->lap_ipk_Mahasiswa_detail($request);
         return $datalap_ipk_Mahasiswa_detail;
+    }
+
+    public function laporan_terancam_do(Request $request)
+    {
+        $data = $this->akademik->laporan_terancam_do($request);
+        return $data;
     }
     public function forminputcamaba(Request $request)
     {
