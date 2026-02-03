@@ -1573,5 +1573,10 @@ function w3_close() {
 	});
 
 
- new PerfectScrollbar(".multinav-scroll");
+ (function () {
+   var multinavEl = document.querySelector(".multinav-scroll");
+   if (multinavEl && typeof PerfectScrollbar !== "undefined") {
+     new PerfectScrollbar(multinavEl);
+   }
+ })();
 

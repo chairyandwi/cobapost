@@ -167,6 +167,7 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/akademik/laporan/nilai-matkul", "Akademik@lap_nilai_matkul")->name('lap_nilai_matkul');
         Route::get("/akademik/laporan/detail-ipk-mhs/{id}", "Akademik@lap_detailipkmhs")->name('lap_detail_ipkmhs');
         Route::get("/akademik/laporan/herregistrasi", "Akademik@lap_herregistrasi")->name('lap_herregistrasi');
+        Route::get("/akademik/laporan/terancam-do", "Akademik@lap_terancam_do")->name('lap_terancam_do');
         Route::get("/akademik/cetak/cetaktahunajaran", "Akademik@cetaktahunajaran")->name('cetaktahunajaran');
         Route::get("/akademik/pengajuancutimahasiswa", "Akademik@pengajuancutimahasiswa")->name('admpengajuancutimahasiswa');
 
@@ -250,6 +251,7 @@ Route::middleware(['ceklogin'])->group(function () {
     Route::get("/akademik/cetak/laporan-nilai-matkul/{id_kelas}", "Akademik@cetak_laporan_nilai_matkul")->name('cetak_lap_nilai_matkul');
     Route::get("/akademik/cetak/laporan-nilai-matkul/{id_kelas}/pdf", "Akademik@cetak_laporan_nilai_matkul_pdf")->name('cetak_lap_nilai_matkul_pdf');
     Route::post("/akademik/cetak/laporan-nilai-matkul/batch", "Akademik@cetak_laporan_nilai_matkul_batch")->name('cetak_lap_nilai_matkul_batch');
+    Route::get("/akademik/cetak/laporan-terancam-do/pdf", "Akademik@cetak_laporan_terancam_do_pdf")->name('cetak_lap_terancam_do_pdf');
     Route::get("/akademik/cetak/jamakcetakdaftarhadirkuliah/{id_tawar}", "Akademik@jamakcetakdaftarhadirkuliah")->name('jamakcetakdaftarhadirkuliah');
     Route::get("/akademik/cetak/jamakcetakdaftarhadirujian/{id_tawar}", "Akademik@jamakcetakdaftarhadirujian")->name('jamakcetakdaftarhadirujian');
     Route::get("/akademik/cetak/jamakcetakkartuujian/{nim}/{tahun}/{semester}", "Akademik@jamakcetakkartuujian")->name('jamakcetakkartuujian');

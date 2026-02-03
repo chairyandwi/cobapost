@@ -458,6 +458,16 @@ class Akademik extends Controller
         return view('Akademik/laporan/herregistrasi', compact('title', 'parent_breadcrumb', 'child_breadcrumb'));
     }
 
+    public function lap_terancam_do()
+    {
+        $session_tahun = (Session::has('session_tahun')) ? Session::get('session_tahun') : '';
+        $session_semester = (Session::has('session_semester')) ? Session::get('session_semester') : '';
+        $title = "Laporan Terancam DO";
+        $parent_breadcrumb = "Laporan";
+        $child_breadcrumb = "Terancam DO";
+        return view('Akademik/laporan/terancam_do', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'session_tahun', 'session_semester'));
+    }
+
     public function daftarhadirkuliah()
     {
 
@@ -923,6 +933,54 @@ class Akademik extends Controller
         }
 
         return [$info, $data, $error];
+    }
+
+    public function cetak_laporan_terancam_do_pdf(Request $request)
+    {
+        $tahun = $request->query('tahun');
+        $semester = $request->query('semester');
+        $title = "Laporan Terancam DO";
+        [$data, $error] = $this->fetchLaporanTerancamDo($tahun, $semester);
+        $tanggal_cetak = date('Y-m-d');
+        $periode_label = ($tahun && $semester) ? $tahun . ' / ' . $semester : '-';
+
+        $pdf = Pdf::loadView('Akademik/cetak/cetaklaporanterancamdo', compact('title', 'data', 'tanggal_cetak', 'periode_label', 'error'))
+            ->setPaper('A4', 'portrait');
+
+        return $pdf->stream('Laporan_Terancam_DO.pdf');
+    }
+
+    private function fetchLaporanTerancamDo($tahun, $semester)
+    {
+        $token = Session::get('token');
+        $username = Session::get('username');
+        $data = [];
+        $error = null;
+
+        if (!$token || !$username) {
+            return [$data, 'Token login tidak ditemukan. Silakan login ulang.'];
+        }
+
+        $headers = [
+            "Authorization" => "Bearer " . $token,
+            "username" => $username
+        ];
+
+        $resp = Http::withHeaders($headers)->get(config('setting.second_url') . "akademik/laporan-terancam-do", [
+            'tahun' => $tahun,
+            'semester' => $semester
+        ]);
+
+        if ($resp->ok()) {
+            $payload = $resp->json();
+            if (is_array($payload)) {
+                $data = $payload;
+            }
+        } else {
+            $error = 'Gagal mengambil data laporan.';
+        }
+
+        return [$data, $error];
     }
 
     private function parseBatchIds($raw)

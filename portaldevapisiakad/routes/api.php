@@ -461,6 +461,7 @@ Route::middleware(['jwtverifie'])->group(function () {
     // Dispensasi
     Route::get("/akademik/dispensasi", "Akademik@dispensasi")->name('akdispensasi');
     Route::get("/akademik/lap_ipk_Mahasiswa_detail", "Akademik@lap_ipk_Mahasiswa_detail")->name('aklap_ipk_Mahasiswa_detail');
+    Route::get("/akademik/laporan-terancam-do", "Akademik@laporan_terancam_do")->name('aklap_terancam_do');
     Route::get("/akademik/forminputcamaba", "Akademik@forminputcamaba")->name('akforminputcamaba');
     // Route::get("/akademik/tampildispensasi", "Akademik@tampildispensasi")->name('aktampildispensasi');
     // Transkip Nilai

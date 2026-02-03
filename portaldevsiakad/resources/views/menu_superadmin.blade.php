@@ -447,6 +447,10 @@
                                 <a href="{{ route('dispensasi') }}"><i class="icon-Commit"><span
                                             class="path1"></span><span class="path2"></span></i>Dispensasi</a>
                             </li>
+                            <li class="{{ Route::is('lap_terancam_do') ? 'active' : '' }}">
+                                <a href="{{ route('lap_terancam_do') }}"><i class="icon-Commit"><span
+                                            class="path1"></span><span class="path2"></span></i>Laporan Terancam DO</a>
+                            </li>
 
                         </ul>
                     </li>

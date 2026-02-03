@@ -566,6 +566,11 @@
     function resetFormStatus(formID) {
         formChanged[formID] = false;
     }
+    function safeReload() {
+        if (typeof reload === 'function') {
+            reload();
+        }
+    }
     
     $('#kode_provinsi').on('change', function() {
         var kode_provinsi = $(this).val();
@@ -1040,8 +1045,8 @@
                 $('#nim_side').html(result.nim);
                 $('#nama_program_pendidikan_side').html(result.nama_program_pendidikan);
                 $('#tahun_angkatan_side').html(result.tahun_angkatan);
-                $('#email_side').val(result.email_mhs);
-                $('#phone_side').val(result.telp);
+                $('#email_side').val(result.email_mhs || result.email || '');
+                $('#phone_side').val(result.telp || result.no_telp || result.no_telepon || '');
                 $('#prodi_side').html(result.nama_program_studi);
                 $('#nama_prodi_profil').html(result.nama_program_studi);
                 $('#fakultas_side').html(result.nama_fakultas);
@@ -1052,18 +1057,20 @@
                 $('#no_pendaftaran3').val(result.no_pendaftaran);
                 $('#no_pendaftaran4').val(result.no_pendaftaran);
                 $('#nama_lengkap_profil').html(result.nama_mahasiswa);
-                $('#ttl').val(result.ttl);
-                $('#nik_ktp').val(result.nik_mhs);
-                $('#tempat_lahir').val(result.tempat_lahir_mhs);
-                $('#tgl_lahir').val(result.tanggal_lahir_mhs);
+                var tempatLahir = result.tempat_lahir_mhs || result.tempat_lahir || '';
+                var tanggalLahir = result.tanggal_lahir_mhs || result.tanggal_lahir || '';
+                $('#ttl').val(result.ttl || (tempatLahir && tanggalLahir ? (tempatLahir + ' / ' + tanggalLahir) : ''));
+                $('#nik_ktp').val(result.nik_mhs || result.nik || '');
+                $('#tempat_lahir').val(tempatLahir);
+                $('#tgl_lahir').val(tanggalLahir);
                 $('#alamat_lengkap').text(result.alamat_lengkap);
                 $('#alamat_asal').text(result.alamat_asal);
                 $('#rt').val(result.rt);
                 $('#rw').val(result.rw);
                 $('#kode_pos').val(result.kode_pos);
-                $('#jenis_kelamin').val(result.kd_jk);
-                $('#agama').val(result.nama_agama);
-                $('#editagama').val(result.kd_agama_mhs);
+                $('#jenis_kelamin').val(result.kd_jk || result.kode_jenis_kelamin || '');
+                $('#agama').val(result.nama_agama || '');
+                $('#editagama').val(result.kd_agama_mhs || result.kode_agama || '');
                 $('#status_mhs').val(result.status_mhs);
                 $('#kode_provinsi').val(result.kode_provinsi);
                 tampilkabupaten(result.kode_provinsi, result.kode_kabupaten);
@@ -1275,12 +1282,55 @@ function profil_ayah(id){
                         success: function(data) {
                             if (data.error) {
                                 showToastr('error', 'Error!', data.error);
-                                reload();
+                                safeReload();
                             } else if (data.success) {
                                 showToastr('success', 'Success!', data.success);
-                                reload();
-                                $('#edit1')[0].reset();
-                                formChanged['edit1'] = false;
+                                safeReload();
+                                resetFormStatus('edit1');
+                                // refresh data utama agar form tetap terisi
+                                $.ajax({
+                                    type: 'POST',
+                                    dataType: "json",
+                                    url: "{{ config('setting.second_url') }}mahasiswa/profil-personal",
+                                    headers: {
+                                        "Authorization": 'Bearer ' + token,
+                                        "username": userlogin
+                                    },
+                                    data: {
+                                        nim: nim
+                                    },
+                                    success: function(result) {
+                                        $('#nama_lengkap').val(result.nama_mahasiswa);
+                                        $('#no_pendaftaran').val(result.no_pendaftaran);
+                                        $('#no_pendaftaran2').val(result.no_pendaftaran);
+                                        $('#no_pendaftaran3').val(result.no_pendaftaran);
+                                        $('#no_pendaftaran4').val(result.no_pendaftaran);
+                                        $('#nama_lengkap_profil').html(result.nama_mahasiswa);
+                                        var tempatLahir = result.tempat_lahir_mhs || result.tempat_lahir || '';
+                                        var tanggalLahir = result.tanggal_lahir_mhs || result.tanggal_lahir || '';
+                                        $('#ttl').val(result.ttl || (tempatLahir && tanggalLahir ? (tempatLahir + ' / ' + tanggalLahir) : ''));
+                                        $('#nik_ktp').val(result.nik_mhs || result.nik || '');
+                                        $('#tempat_lahir').val(tempatLahir);
+                                        $('#tgl_lahir').val(tanggalLahir);
+                                        $('#email_side').val(result.email_mhs || result.email || '');
+                                        $('#phone_side').val(result.telp || result.no_telp || result.no_telepon || '');
+                                        $('#alamat_lengkap').text(result.alamat_lengkap);
+                                        $('#alamat_asal').text(result.alamat_asal);
+                                        $('#rt').val(result.rt);
+                                        $('#rw').val(result.rw);
+                                        $('#kode_pos').val(result.kode_pos);
+                                        $('#jenis_kelamin').val(result.kd_jk || result.kode_jenis_kelamin || '');
+                                        $('#agama').val(result.nama_agama || '');
+                                        $('#editagama').val(result.kd_agama_mhs || result.kode_agama || '');
+                                        $('#status_mhs').val(result.status_mhs);
+                                        $('#kode_provinsi').val(result.kode_provinsi);
+                                        tampilkabupaten(result.kode_provinsi, result.kode_kabupaten);
+                                        $('#kode_kabupaten').val(result.kode_kabupaten);
+                                        $('#kode_kabupaten1').val(result.kode_kabupaten);
+                                        $('#kwg').val(result.nama_kewarganegaraan);
+                                        $('#kode_kewarganegaraan11').val(result.kode_kewarganegaraan);
+                                    }
+                                });
                             }
                         }
                     })
@@ -1304,12 +1354,31 @@ function profil_ayah(id){
                         success: function(data) {
                             if (data.error) {
                                 showToastr('error', 'Error!', data.error);
-                                reload();
+                                safeReload();
                             } else if (data.success) {
                                 showToastr('success', 'Success!', data.success);
-                                reload();
-                                $('#editpendidikan')[0].reset();
-                                formChanged['editpendidikan'] = false;
+                                safeReload();
+                                resetFormStatus('editpendidikan');
+                                // refresh pendidikan terakhir
+                                $.ajax({
+                                    type: 'POST',
+                                    dataType: "json",
+                                    url: "{{ config('setting.second_url') }}mahasiswa/profil-personal",
+                                    headers: {
+                                        "Authorization": 'Bearer ' + token,
+                                        "username": userlogin
+                                    },
+                                    data: {
+                                        nim: nim
+                                    },
+                                    success: function(result) {
+                                        $('#pendidikan_terakhir').val(result.pendidikan_terakhir || result.pendidikan_nama || '');
+                                        $('#jurusan_slta').val(result.jurusan_slta);
+                                        $('#alamat_slta').val(result.alamat_slta);
+                                        $('#no_ijazah_slta').val(result.no_ijazah_slta);
+                                        $('#tahun_ijazah_slta').val(result.tahun_ijazah_slta);
+                                    }
+                                });
                             }
                         }
                     })
@@ -1333,12 +1402,12 @@ function profil_ayah(id){
                         success: function(data) {
                             if (data.error) {
                                 showToastr('error', 'Error!', data.error);
-                                reload();
+                                safeReload();
                             } else if (data.success) {
                                 showToastr('success', 'Success!', data.success);
-                                reload();
-                                $('#editayah')[0].reset();
-                                formChanged['editayah'] = false;
+                                safeReload();
+                                profil_ayah($('#no_pendaftaran3').val());
+                                resetFormStatus('editayah');
                             }
                         }
                     })
@@ -1362,12 +1431,12 @@ function profil_ayah(id){
                         success: function(data) {
                             if (data.error) {
                                 showToastr('error', 'Error!', data.error);
-                                reload();
+                                safeReload();
                             } else if (data.success) {
                                 showToastr('success', 'Success!', data.success);
-                                reload();
-                                $('#editibu')[0].reset();
-                                formChanged['editibu'] = false;
+                                safeReload();
+                                profil_ibu($('#no_pendaftaran4').val());
+                                resetFormStatus('editibu');
                             }
                         }
                     })
