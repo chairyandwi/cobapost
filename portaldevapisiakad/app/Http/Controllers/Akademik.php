@@ -791,6 +791,11 @@ class Akademik extends Controller
         $tahunajaran = $this->akademik->tampiltahunangkatan();
         return $tahunajaran;
     }
+    public function tampil_tahunajaran_all()
+    {
+        $tahunajaran = $this->akademik->tampiltahunangkatan_all();
+        return $tahunajaran;
+    }
     public function tampil_tahunajaranmaba()
     {
         $tahunajaran = $this->akademik->tampiltahunangkatanmaba();
@@ -2204,6 +2209,11 @@ class Akademik extends Controller
         $datacetaktranskipnilaikurikulum = $this->akademik->cetaktranskipnilaikurikulum($request);
         return $datacetaktranskipnilaikurikulum;
     }
+    public function cetaktranskipictkurikulum(Request $request)
+    {
+        $datacetaktranskipictkurikulum = $this->akademik->cetaktranskipictkurikulum($request);
+        return $datacetaktranskipictkurikulum;
+    }
     public function cekkalenderbatasinputnilai(Request $request)
     {
         $datacekkalenderbatasinputnilai = $this->akademik->cekkalenderbatasinputnilai($request);
@@ -2245,6 +2255,27 @@ class Akademik extends Controller
     {
         $datatranskipnilai = $this->akademik->transkipnilai($request);
         return $datatranskipnilai;
+    }
+    // Transkip ICT
+    public function transkipict(Request $request)
+    {
+        $datatranskipict = $this->akademik->transkipict($request);
+        return $datatranskipict;
+    }
+    public function transkipict_detail(Request $request)
+    {
+        $datadetail = $this->akademik->transkipict_detail($request);
+        return $datadetail;
+    }
+    public function transkipict_preview(Request $request)
+    {
+        $datapreview = $this->akademik->transkipict_preview($request);
+        return $datapreview;
+    }
+    public function khs_all(Request $request)
+    {
+        $data = $this->akademik->khs_all($request);
+        return $data;
     }
     // Transkip Akademik
     public function transkipakademik(Request $request)

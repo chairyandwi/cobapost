@@ -335,8 +335,9 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::get("/akademik/edittampilpimpinan", "Akademik@edittampilpimpinan")->name('akedittampilpimpinan');
     Route::get("/akademik/edit-select-rps-matakuliah", "Akademik@edit_select_rps_matakuliah")->name('akedit_select_rps_matakuliah');
     Route::get("/akademik/tampiljenjang", "Akademik@tampiljenjang")->name('aktampiljenjang');
-    Route::get("/akademik/tampiltahunangkatan", "Akademik@tampil_tahunajaran")->name('aktampiltahunangkatan');
-    Route::get("/akademik/tampiltahunangkatanmaba", "Akademik@tampil_tahunajaranmaba")->name('aktampiltahunangkatanmaba');
+Route::get("/akademik/tampiltahunangkatan", "Akademik@tampil_tahunajaran")->name('aktampiltahunangkatan');
+Route::get("/akademik/tampiltahunangkatanmaba", "Akademik@tampil_tahunajaranmaba")->name('aktampiltahunangkatanmaba');
+Route::get("/akademik/tampiltahunangkatan-all", "Akademik@tampil_tahunajaran_all")->name('aktampiltahunangkatan_all');
     Route::post("/akademik/simpan-fakultas", "Akademik@simpan_fakultas")->name('simpan_fakultas');
     Route::post("/akademik/edit-fakultas", "Akademik@edit_fakultas")->name('edit_fakultas');
     Route::get("/akademik/hapus-fakultas", "Akademik@hapus_fakultas")->name('hapus_fakultas');
@@ -466,6 +467,11 @@ Route::middleware(['jwtverifie'])->group(function () {
     // Route::get("/akademik/tampildispensasi", "Akademik@tampildispensasi")->name('aktampildispensasi');
     // Transkip Nilai
     Route::get("/akademik/transkipnilai", "Akademik@transkipnilai")->name('aktranskipnilai');
+    // Transkip ICT
+    Route::get("/akademik/transkipict", "Akademik@transkipict")->name('aktranskipict');
+Route::get("/akademik/transkipict-detail", "Akademik@transkipict_detail")->name('aktranskipict_detail');
+Route::get("/akademik/transkipict-preview", "Akademik@transkipict_preview")->name('aktranskipict_preview');
+Route::get("/akademik/khs-all", "Akademik@khs_all")->name('akkhs_all');
     // Transkip Akademik
     Route::get("/akademik/transkipakademik", "Akademik@transkipakademik")->name('aktranskipakademik');
 
@@ -534,6 +540,7 @@ Route::middleware(['jwtverifie'])->group(function () {
     // Cetak Transkip Nilai
     Route::post("/akademik/cetak-transkipnilai1", "Akademik@cetaktranskipnilai1")->name('cetaktranskipnilai1');
     Route::post("/akademik/cetaktranskipnilaikurikulum", "Akademik@cetaktranskipnilaikurikulum")->name('cetaktranskipnilaikurikulum');
+    Route::post("/akademik/cetaktranskipictkurikulum", "Akademik@cetaktranskipictkurikulum")->name('cetaktranskipictkurikulum');
     Route::post("/akademik/get-transkipnilai", "Akademik@gettranskipnilai_cetak")->name('gettranskipnilai_cetak');
     Route::get("/akademik/tampilno_transkip", "Akademik@tampilno_transkip")->name('aktampilno_transkip');
     // Route::get("/akademik/select-tahun", "Akademik@select_tahun")->name('select_tahun');
