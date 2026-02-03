@@ -187,7 +187,7 @@
                         "username": userlogin
                     },
                     data: {
-
+                        nim: nim
                     },
                     beforeSend: function() {
                         $('#tbkuesionerdosen tbody').html(
