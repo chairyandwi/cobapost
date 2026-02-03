@@ -281,8 +281,8 @@ class Auth extends Controller
             $rows = DB::connection('mysql')->table('akd_mahasiswa')
                 ->selectRaw("nim as id, CONCAT_WS(' - ', nim, nama_mahasiswa) as text")
                 ->where(function ($query) use ($q) {
-                    $query->where('nim', 'like', '%' . $q . '%')
-                        ->orWhere('nama_mahasiswa', 'like', '%' . $q . '%')
+                    $query->where('nama_mahasiswa', 'like', '%' . $q . '%')
+                        ->orWhere('nim', 'like', '%' . $q . '%')
                         ->orWhere('no_pendaftaran', 'like', '%' . $q . '%');
                 })
                 ->orderBy('tahun_angkatan', 'desc')
@@ -296,10 +296,10 @@ class Auth extends Controller
         if ($type === 'Dosen') {
             $rows = DB::connection('mysql')->table('user_dosen')
                 ->join('simpeg_pegawai', 'user_dosen.id_pegawai', '=', 'simpeg_pegawai.id')
-                ->selectRaw("user_dosen.email_login as id, CONCAT_WS(' - ', user_dosen.email_login, CONCAT_WS(' ', simpeg_pegawai.gelar_depan, simpeg_pegawai.nama, simpeg_pegawai.gelar_belakang)) as text")
+                ->selectRaw("user_dosen.email_login as id, CONCAT_WS(' ', simpeg_pegawai.gelar_depan, simpeg_pegawai.nama, simpeg_pegawai.gelar_belakang) as text")
                 ->where(function ($query) use ($q) {
-                    $query->where('user_dosen.email_login', 'like', '%' . $q . '%')
-                        ->orWhere('simpeg_pegawai.nama', 'like', '%' . $q . '%')
+                    $query->where('simpeg_pegawai.nama', 'like', '%' . $q . '%')
+                        ->orWhere('user_dosen.email_login', 'like', '%' . $q . '%')
                         ->orWhere('simpeg_pegawai.email', 'like', '%' . $q . '%')
                         ->orWhere('simpeg_pegawai.email_up', 'like', '%' . $q . '%');
                 })
@@ -312,10 +312,10 @@ class Auth extends Controller
 
         if ($type === 'Pegawai') {
             $rows = DB::connection('mysql')->table('user')
-                ->selectRaw("username as id, CONCAT_WS(' - ', username, nama, jabatan) as text")
+                ->selectRaw("username as id, CONCAT_WS(' ', nama, jabatan) as text")
                 ->where(function ($query) use ($q) {
-                    $query->where('username', 'like', '%' . $q . '%')
-                        ->orWhere('nama', 'like', '%' . $q . '%');
+                    $query->where('nama', 'like', '%' . $q . '%')
+                        ->orWhere('username', 'like', '%' . $q . '%');
                 })
                 ->orderBy('username')
                 ->limit(20)
