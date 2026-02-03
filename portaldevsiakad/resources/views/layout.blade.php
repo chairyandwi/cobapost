@@ -167,7 +167,12 @@
 
                 <div class="navbar-custom-menu r-side">
                     <ul class="nav navbar-nav">
-                        @if (Session::get('tipe') == 'Pegawai' || Session::get('tipe') == 'Dosen')
+                        @php
+                            $tipe_login = strtolower(trim(Session::get('tipe') ?? ''));
+                            $kode_group = (int) (Session::get('kode_group') ?? 0);
+                            $is_superadmin = $kode_group === 1;
+                        @endphp
+                        @if ($tipe_login == 'pegawai' || $tipe_login == 'dosen')
                             <li>
                                 <a href="#" data-toggle="modal" data-target="#modal-right" title="Setting"
                                     class="waves-effect waves-light dropdown-toggle">
@@ -185,6 +190,9 @@
                                     <div class="d-flex flex-column align-items-start text-truncate">
                                         <span class="user-name text-truncate">{{ Session::get('nama') }}</span>
                                         <small class="user-role text-truncate">{{ Session::get('tipe') }}</small>
+                                        @if (Session::get('impersonating'))
+                                            <small class="badge badge-danger mt-1">IMPERSONASI</small>
+                                        @endif
                                     </div>
                                     <i class="ml-2 fa fa-chevron-down"></i>
                                 </a>
@@ -211,6 +219,23 @@
                                                 class="ti-user text-muted mr-2"></i> User</a>
                                         <a class="dropdown-item" href="{{ url('akademik/gantipassword') }}"><i
                                                 class="ti-user text-muted mr-2"></i> Ganti Password</a>
+                                    @endif
+
+                                    @if (Session::get('impersonating'))
+                                        <div class="dropdown-divider"></div>
+                                        <form class="form-stop-impersonate" method="POST"
+                                            action="{{ route('admin.impersonate.stop') }}">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="ti-back-left text-muted mr-2"></i> Kembali ke Admin
+                                            </button>
+                                        </form>
+                                    @elseif (Session::get('tipe') == 'Pegawai' && $is_superadmin)
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item" href="#" data-toggle="modal"
+                                            data-target="#modal_impersonate">
+                                            <i class="ti-user text-muted mr-2"></i> Login As
+                                        </a>
                                     @endif
 
                                     <div class="dropdown-divider"></div>
@@ -252,6 +277,23 @@
                                             class="ti-user text-muted mr-2"></i> User</a>
                                     <a class="dropdown-item" href="{{ url('akademik/gantipassword') }}"><i
                                             class="ti-user text-muted mr-2"></i> Ganti Password</a>
+                                @endif
+
+                                @if (Session::get('impersonating'))
+                                    <div class="dropdown-divider"></div>
+                                    <form class="form-stop-impersonate" method="POST"
+                                        action="{{ route('admin.impersonate.stop') }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="ti-back-left text-muted mr-2"></i> Kembali ke Admin
+                                        </button>
+                                    </form>
+                                @elseif (Session::get('tipe') == 'Pegawai' && $is_superadmin)
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="#" data-toggle="modal"
+                                        data-target="#modal_impersonate">
+                                        <i class="ti-user text-muted mr-2"></i> Login As
+                                    </a>
                                 @endif
 
                                 <div class="dropdown-divider"></div>
@@ -296,6 +338,46 @@
                         <div class="modal-footer modal-footer-uniform">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                             <button type="submit" class="btn btn-primary float-right">Save changes</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal_impersonate" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <form id="form_impersonate" method="POST" action="{{ route('admin.impersonate') }}">
+                    @csrf
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Login As (Impersonasi)</h5>
+                            <button type="button" class="close" data-dismiss="modal">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="alert alert-warning" role="alert">
+                                Gunakan fitur ini hanya untuk bantuan/monitoring. Semua aktivitas tercatat.
+                            </div>
+                            <div class="form-group">
+                                <label>Tipe User</label>
+                                <select class="form-control" name="type" id="impersonate_type" required>
+                                    <option value="">-Pilih-</option>
+                                    <option value="Mahasiswa">Mahasiswa</option>
+                                    <option value="Dosen">Dosen</option>
+                                    <option value="Pegawai">Pegawai</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Username / NIM / Email</label>
+                                <select class="form-control" name="username" id="impersonate_username" required style="width: 100%;"></select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary" id="btn_impersonate_submit">
+                                Login As
+                            </button>
                         </div>
                     </div>
                 </form>
@@ -526,6 +608,120 @@
                 stack: 6
             });
         }
+
+        $(document).ready(function() {
+            function initImpersonateSelect(typeValue) {
+                var token = "{{ Session::get('token') }}";
+                if (!token) {
+                    token = localStorage.getItem('auth_token');
+                }
+                var userlogin = "{{ Session::get('username') }}";
+                var $select = $('#impersonate_username');
+                if ($select.data('select2')) {
+                    $select.select2('destroy');
+                }
+                $select.empty();
+                $select.select2({
+                    allowClear: true,
+                    placeholder: '-Cari NIM/Username/Email-',
+                    dropdownParent: $('#modal_impersonate'),
+                    minimumInputLength: 2,
+                    width: '100%',
+                    ajax: {
+                        dataType: 'json',
+                        url: "{{ url('/admin/impersonate/suggest') }}",
+                        headers: {
+                            "Authorization": token ? ('Bearer ' + token) : '',
+                            "username": userlogin
+                        },
+                        delay: 150,
+                        data: function(params) {
+                            return {
+                                q: params.term,
+                                type: typeValue
+                            };
+                        },
+                        processResults: function(data) {
+                            return {
+                                results: data || []
+                            };
+                        }
+                    },
+                    escapeMarkup: function(markup) {
+                        return markup;
+                    }
+                });
+            }
+
+            initImpersonateSelect($('#impersonate_type').val());
+
+            $('#impersonate_type').on('change', function() {
+                initImpersonateSelect($(this).val());
+            });
+
+            $('#modal_impersonate').on('shown.bs.modal', function() {
+                initImpersonateSelect($('#impersonate_type').val());
+            });
+
+            $('#form_impersonate').on('submit', function(event) {
+                event.preventDefault();
+                var form = $(this);
+                var submitBtn = $('#btn_impersonate_submit');
+                submitBtn.prop('disabled', true);
+                $.ajax({
+                    url: form.attr('action'),
+                    method: 'POST',
+                    data: form.serialize(),
+                    dataType: 'json',
+                    success: function(resp) {
+                        if (resp.error) {
+                            showToastr('error', 'Gagal', resp.error);
+                            submitBtn.prop('disabled', false);
+                        } else {
+                            showToastr('success', 'Sukses', resp.success || 'Impersonasi berhasil.');
+                            window.location.href = "{{ url('home') }}";
+                        }
+                    },
+                    error: function(xhr) {
+                        var errMsg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error :
+                            'Terjadi kesalahan saat melakukan impersonasi.';
+                        showToastr('error', 'Error', errMsg);
+                        submitBtn.prop('disabled', false);
+                    }
+                });
+            });
+
+            $(document).on('click', '[data-impersonate-type]', function() {
+                var targetType = $(this).data('impersonate-type');
+                if (targetType) {
+                    $('#impersonate_type').val(targetType).trigger('change');
+                }
+            });
+
+            $('.form-stop-impersonate').on('submit', function(event) {
+                event.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr('action'),
+                    method: 'POST',
+                    data: form.serialize(),
+                    dataType: 'json',
+                    success: function(resp) {
+                        if (resp.error) {
+                            showToastr('error', 'Gagal', resp.error);
+                        } else {
+                            showToastr('success', 'Sukses', resp.success || 'Berhasil kembali ke admin.');
+                            window.location.href = "{{ url('home') }}";
+                        }
+                    },
+                    error: function(xhr) {
+                        var errMsg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error :
+                            'Terjadi kesalahan saat menghentikan impersonasi.';
+                        showToastr('error', 'Error', errMsg);
+                    }
+                });
+            });
+        });
 
         function logout_session_depan() {
             $.ajax({

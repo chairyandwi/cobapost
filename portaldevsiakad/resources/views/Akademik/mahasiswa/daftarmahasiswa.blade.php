@@ -7,7 +7,6 @@
                 <div class="mr-auto">
                     <h3 class="page-title">Data Mahasiswa</h3>
                 </div>
-
             </div>
         </div>
         <!-- Main content -->

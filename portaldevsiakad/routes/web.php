@@ -28,6 +28,9 @@ Route::middleware(['ceklogin'])->group(function () {
     Route::get("/check-session", "Mahasiswa@check_session")->name('check_session');
     Route::get("/home", "Akademik@index")->name('home');
     Route::get("/akademik/make-session", "Akademik@make_session")->name('make_session');
+    Route::post("/admin/impersonate", "AdminImpersonationController@impersonate")->name('admin.impersonate')->middleware(['cekpegawai']);
+    Route::post("/admin/impersonate/stop", "AdminImpersonationController@stop")->name('admin.impersonate.stop');
+    Route::get("/admin/impersonate/suggest", "AdminImpersonationController@suggest")->name('admin.impersonate.suggest')->middleware(['cekpegawai']);
 
     // Route::group(['middleware' => ['cekmahasiswa', 'cekdosen', 'cekpegawai']], function () {
     // });
