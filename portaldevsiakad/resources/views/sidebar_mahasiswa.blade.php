@@ -67,6 +67,10 @@
                             <a href="{{ route('mhskrs') }}"><i class="icon-Commit"><span class="path1"></span><span
                                         class="path2"></span></i>Ambil KRS </a>
                         </li>
+                        <li class="{{ Route::is('mhsprakrs') ? 'active' : '' }}">
+                            <a href="{{ route('mhsprakrs') }}"><i class="icon-Commit"><span
+                                        class="path1"></span><span class="path2"></span></i>PRA KRS</a>
+                        </li>
                         <li class="{{ Route::is('mhsrevisikrs') ? 'active' : '' }}">
                             <a href="{{ route('mhsrevisikrs') }}"><i class="icon-Commit"><span
                                         class="path1"></span><span class="path2"></span></i>Revisi KRS</a>

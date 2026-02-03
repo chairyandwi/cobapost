@@ -58,6 +58,10 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::get("/mahasiswa/-hapus-revisi-krs", "Mahasiswa@hapus_revisikrs")->name('mhshapus_revisikrs');
     Route::get("/mahasiswa/ambil-krs", "Mahasiswa@ambilkrs")->name('mhsambilkrs');
     Route::post("/mahasiswa/simpan-krs", "Mahasiswa@simpan_krs")->name('simpan_krs');
+    Route::get("/mahasiswa/pra-krs/penawaran", "PraKrs\\MahasiswaPraKrs@penawaran")->name('mhsprakrs_penawaran');
+    Route::get("/mahasiswa/pra-krs/list", "PraKrs\\MahasiswaPraKrs@list")->name('mhsprakrs_list');
+    Route::post("/mahasiswa/pra-krs/simpan", "PraKrs\\MahasiswaPraKrs@simpan")->name('mhsprakrs_simpan');
+    Route::get("/mahasiswa/pra-krs/hapus", "PraKrs\\MahasiswaPraKrs@hapus")->name('mhsprakrs_hapus');
     Route::get("/mahasiswa/data-khs", "Mahasiswa@datakhs")->name('mhsdatakhs');
     Route::get("/mahasiswa/transkrip-nilai", "Mahasiswa@transkripnilai")->name('mhstranskripnilai');
     Route::get("/mahasiswa/list-RPL", "Mahasiswa@list_rpl_mahasiswa")->name('mhslist_rpl_mahasiswa');
@@ -197,6 +201,7 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::get("/akademik/modal-sks-ambil", "Akademik@modal_sks_ambil")->name('dsnmodal_sks_ambil');
 
     Route::get("/akademik/cek-transkrip-krs", "Akademik@cek_transkrip_krs")->name('dsncek_transkrip_krs');
+    Route::get("/akademik/pra-krs/rekap", "PraKrs\\AkademikPraKrs@rekap")->name('akprakrs_rekap');
     Route::post("/akademik/cetak-khs", "Akademik@cetakkhs")->name('cetakkhs');
     Route::post("/akademik/cetak-krs", "Akademik@cetakkrs")->name('cetakkrs');
     Route::post("/akademik/get-mhs", "Akademik@getmhs_cetak")->name('getmhs_cetak');
