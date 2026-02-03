@@ -17,6 +17,14 @@
             background: #e64a19;
             border-color: #e64a19;
         }
+
+        .dataTables_length select {
+            width: 90px;
+            min-width: 90px;
+            padding-right: 24px;
+            text-align: left;
+            text-align-last: left;
+        }
     </style>
 @endsection
 
@@ -91,6 +99,7 @@
                                     <th>Program Studi</th>
                                     <th>Tahun Angkatan</th>
                                     <th>Status</th>
+                                    <th>Dosen Pembimbing Akademik</th>
                                     <th>Tanggal Diterima</th>
                                     <th>Total Cuti (Semester)</th>
                                     <th>Batas Awal Terancam</th>
@@ -190,6 +199,7 @@
                     destroy: true,
                     dom: 'l<br>Bfrtip',
                     buttons: ['copy', 'csv', 'excel'],
+                    lengthMenu: [10, 20, 50, 100],
                     pageLength: 10,
                     processing: true,
                     lengthChange: true,
@@ -229,6 +239,10 @@
                         },
                         {
                             data: 'status_mahasiswa'
+                        },
+                        {
+                            data: 'dosen_pembimbing_akademik',
+                            defaultContent: '-'
                         },
                         {
                             data: 'tanggal_diterima'
