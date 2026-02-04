@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Session;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\PraKrsRekapExport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use ZipArchive;
 
@@ -479,6 +481,102 @@ class Akademik extends Controller
         $child_breadcrumb = "PRA KRS";
 
         return view('Akademik/perkuliahan/prakrs_rekap', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'session_tahun', 'session_semester', 'session_nama_tahunakademik'));
+    }
+
+    public function export_prakrs_excel(Request $request)
+    {
+        $request->validate([
+            'tahun' => 'required',
+            'semester' => 'required',
+            'kode_prodi' => 'required',
+        ]);
+
+        $token = Session::get('token');
+        $userlogin = Session::get('username');
+        if (!$token || !$userlogin) {
+            abort(401, 'Token login tidak ditemukan. Silakan login ulang.');
+        }
+
+        $headers = [
+            'Authorization' => 'Bearer ' . $token,
+            'username' => $userlogin
+        ];
+
+        $rekapResponse = Http::withHeaders($headers)->get(config('setting.second_url') . 'akademik/pra-krs/rekap', [
+            'tahun' => $request->tahun,
+            'semester' => $request->semester,
+            'kode_prodi' => $request->kode_prodi,
+        ]);
+
+        if (!$rekapResponse->ok()) {
+            abort(502, 'Gagal mengambil data rekap PRA KRS.');
+        }
+
+        $rekap = $rekapResponse->json();
+        if (!is_array($rekap)) {
+            abort(500, 'Format data rekap tidak valid.');
+        }
+
+        $prodiResponse = Http::withHeaders($headers)->get(config('setting.second_url') . 'akademik/tampilprogramstudi');
+        $fakultasResponse = Http::withHeaders($headers)->get(config('setting.second_url') . 'akademik/tampilfakultas');
+        $tahunResponse = Http::withHeaders($headers)->get(config('setting.second_url') . 'akademik/tampil-tahunajaran');
+
+        $prodiList = $prodiResponse->ok() && is_array($prodiResponse->json()) ? $prodiResponse->json() : [];
+        $fakultasList = $fakultasResponse->ok() && is_array($fakultasResponse->json()) ? $fakultasResponse->json() : [];
+        $tahunList = $tahunResponse->ok() && is_array($tahunResponse->json()) ? $tahunResponse->json() : [];
+
+        $prodiMap = [];
+        $prodiFakultasMap = [];
+        foreach ($prodiList as $item) {
+            $prodiMap[$item['kode_program_studi']] = $item['nama_program_studi'] ?? $item['kode_program_studi'];
+            $prodiFakultasMap[$item['kode_program_studi']] = $item['kode_fakultas'] ?? '';
+        }
+
+        $fakultasMap = [];
+        foreach ($fakultasList as $item) {
+            $fakultasMap[$item['kode_fakultas']] = $item['nama_fakultas'] ?? '';
+        }
+
+        $tahunAkademik = $request->tahun;
+        foreach ($tahunList as $row) {
+            if (($row['tahun'] ?? null) == $request->tahun) {
+                $tahunAkademik = $row['tahun_akademik'] ?? $tahunAkademik;
+                break;
+            }
+        }
+
+        $semesterText = ($request->semester == '1') ? 'Semester Ganjil' : 'Semester Genap';
+        $semesterLabel = $semesterText . ' ' . $tahunAkademik;
+
+        $kodeProdi = $request->kode_prodi;
+        $prodiLabel = $prodiMap[$kodeProdi] ?? $kodeProdi;
+        $kodeFakultas = $prodiFakultasMap[$kodeProdi] ?? '';
+        $namaFakultas = $fakultasMap[$kodeFakultas] ?? '';
+
+        $rows = [];
+        $no = 1;
+        foreach ($rekap as $item) {
+            $prodiNama = $prodiMap[$item['kode_program_studi'] ?? ''] ?? ($item['kode_program_studi'] ?? '');
+            $rows[] = [
+                $no++,
+                $item['kode_matakuliah'] ?? '',
+                $item['nama_matakuliah'] ?? '',
+                $item['nama_kelas'] ?? '-',
+                $prodiNama,
+                $item['smt_matakuliah'] ?? '',
+                $item['sks_matakuliah'] ?? '',
+                $item['jumlah_minat'] ?? 0,
+            ];
+        }
+
+        $meta = [
+            'nama_fakultas' => $namaFakultas,
+            'semester_label' => $semesterLabel,
+            'prodi_label' => $prodiLabel,
+        ];
+
+        $filename = 'rekap_pra_krs_' . $request->tahun . '_' . $request->semester . '.xlsx';
+        return Excel::download(new PraKrsRekapExport($rows, $meta), $filename);
     }
 
     public function daftarhadirkuliah()

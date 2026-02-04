@@ -92,6 +92,7 @@
                                     <th>No</th>
                                     <th>Kode</th>
                                     <th>Matakuliah</th>
+                                    <th>Kelas</th>
                                     <th>Prodi</th>
                                     <th>SMT</th>
                                     <th>SKS</th>
@@ -125,6 +126,7 @@
                                     <th>NIM</th>
                                     <th>Nama</th>
                                     <th>Prodi</th>
+                                    <th>Kelas</th>
                                     <th>Waktu Booking</th>
                                 </tr>
                             </thead>
@@ -150,6 +152,8 @@
             var tableRekap = null;
             var tableDetail = null;
             var prodiMap = {};
+            var prodiFakultasMap = {};
+            var fakultasMap = {};
 
             function showError(msg) {
                 if (typeof showToastr === 'function') {
@@ -172,10 +176,27 @@
                     for (var i = 0; i < result.length; i++) {
                         var item = result[i];
                         prodiMap[item.kode_program_studi] = item.nama_program_studi;
+                        prodiFakultasMap[item.kode_program_studi] = item.kode_fakultas;
                         s += '<option value="' + item.kode_program_studi + '">' + item.nama_program_studi +
                             '</option>';
                     }
                     $('#filter_prodi').html(s);
+                });
+            }
+
+            function loadFakultas() {
+                return $.ajax({
+                    type: 'GET',
+                    url: "{{ config('setting.second_url') }}akademik/tampilfakultas",
+                    headers: {
+                        "Authorization": 'Bearer ' + token,
+                        "username": userlogin
+                    }
+                }).done(function(result) {
+                    for (var i = 0; i < result.length; i++) {
+                        var item = result[i];
+                        fakultasMap[item.kode_fakultas] = item.nama_fakultas;
+                    }
                 });
             }
 
@@ -274,6 +295,12 @@
                             data: 'nama_matakuliah'
                         },
                         {
+                            data: 'nama_kelas',
+                            render: function(data) {
+                                return data ? data : '-';
+                            }
+                        },
+                        {
                             data: 'kode_program_studi',
                             render: function(data) {
                                 return prodiMap[data] || data || '-';
@@ -359,6 +386,12 @@
                             }
                         },
                         {
+                            data: 'nama_kelas',
+                            render: function(data) {
+                                return data ? data : '-';
+                            }
+                        },
+                        {
                             data: 'created_at'
                         }
                     ],
@@ -376,52 +409,69 @@
             }
 
             function buildExportHtml(rows, filters) {
-                var title = 'Rekap PRA KRS';
+                var title = '** LAPORAN PRA KRS **';
                 var prodiLabel = prodiMap[filters.kode_prodi] || filters.kode_prodi || '-';
+                var kodeFakultas = prodiFakultasMap[filters.kode_prodi] || '';
+                var namaFakultas = fakultasMap[kodeFakultas] || '';
+                var namaFakultasUpper = namaFakultas ? String(namaFakultas).toUpperCase() : '';
+                var tahunText = $('#filter_tahun option:selected').text() || (filters.tahun || '-');
+                var semesterText = (filters.semester === '1') ? 'Semester Ganjil' :
+                    (filters.semester === '2') ? 'Semester Genap' : 'Semester';
+                var semesterLabel = semesterText + ' ' + tahunText;
                 var now = new Date();
                 var printedAt = now.toLocaleString();
+                var logoUrl = "{{ url('imageup45/logo_up.png') }}";
                 var html = '' +
                     '<html>' +
                     '<head>' +
                     '<title>' + title + '</title>' +
                     '<style>' +
-                    'body{font-family:Tahoma,Arial,sans-serif;font-size:12px;color:#1f2937;}' +
-                    '.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}' +
-                    '.title{font-size:16px;font-weight:700;letter-spacing:.3px;}' +
-                    '.meta{font-size:11px;color:#6b7280;}' +
-                    '.info{margin:8px 0 12px 0;padding:8px 10px;border:1px solid #e5e7eb;border-radius:6px;background:#f8fafc;}' +
-                    '.info-table{width:100%;border-collapse:collapse;font-size:12px;}' +
-                    '.info-table td{padding:2px 6px;}' +
-                    'table{border-collapse:collapse;width:100%;font-size:12px;}' +
-                    'thead th{background:#0ea5e9;color:#fff;padding:6px;border:1px solid #0ea5e9;text-align:left;}' +
-                    'tbody td{border:1px solid #e5e7eb;padding:6px;vertical-align:top;}' +
-                    'tbody tr:nth-child(even){background:#f9fafb;}' +
-                    '.right{text-align:right;}' +
+                    '@page{margin:18px 18px 18px 18px;}' +
+                    '*{box-sizing:border-box;}' +
+                    'body{font-family:"Courier New",monospace;font-size:11px;line-height:1.1;color:#000;}' +
+                    'table{width:100%;border-collapse:collapse;}' +
+                    '.header-line{border-bottom:1px solid #000;}' +
+                    '.title{text-align:center;font-size:14px;margin-top:8px;margin-bottom:6px;}' +
+                    '.meta-table td{padding:2px 2px;font-size:11px;}' +
+                    '.report-table th,.report-table td{padding:4px 4px;vertical-align:top;word-wrap:break-word;border:1px solid #000;font-size:11px;}' +
                     '.center{text-align:center;}' +
                     '</style>' +
                     '</head>' +
                     '<body>' +
-                    '<div class="header">' +
-                    '<div class="title">' + title + '</div>' +
-                    '<div class="meta">Dicetak: ' + printedAt + '</div>' +
+                    '<table border="0" rules="all0" style="width:100%;">' +
+                    '<tr>' +
+                    '<td style="padding-right:10px;width:80px;"><img src="' + logoUrl + '" style="width:80px;"></td>' +
+                    '<td style="font-size:20px;padding-left:5px;font-weight:bold;">UNIVERSITAS PROKLAMASI 45' +
+                    '<div style="font-size:20px;margin-top:2px;">FAKULTAS ' + namaFakultasUpper + '</div>' +
+                    '<div class="header-line" style="font-size:10px;padding-bottom:3px;margin-top:-3px;">' +
+                    'Jl. Proklamasi No. 1, Babarsari, Yogyakarta 55281. Telp : (0274) 485517, 485535. Fax : (0274) 486008' +
                     '</div>' +
-                    '<div class="info">' +
-                    '<table class="info-table">' +
-                    '<tr><td><b>Tahun</b></td><td>:</td><td>' + (filters.tahun || '-') + '</td>' +
-                    '<td><b>Semester</b></td><td>:</td><td>' + (filters.semester || '-') + '</td></tr>' +
-                    '<tr><td><b>Program Studi</b></td><td>:</td><td colspan="4">' + prodiLabel + '</td></tr>' +
+                    '</td>' +
+                    '</tr>' +
                     '</table>' +
-                    '</div>' +
-                    '<table>' +
+                    '<div class="title"><span>' + title + '</span></div>' +
+                    '<table class="meta-table" border="0" rules="all0" width="100%" style="margin-bottom:6px;">' +
+                    '<tr>' +
+                    '<td style="width:120px;">Semester</td><td style="width:8px;">:</td><td>' + semesterLabel + '</td>' +
+                    '</tr>' +
+                    '<tr>' +
+                    '<td>Program Studi</td><td>:</td><td>' + prodiLabel + '</td>' +
+                    '</tr>' +
+                    '</table>' +
+                    '<table class="report-table" border="1" rules="all">' +
                     '<thead>' +
                     '<tr>' +
-                    '<th style="width:40px" class="center">No</th>' +
-                    '<th style="width:90px">Kode</th>' +
-                    '<th>Matakuliah</th>' +
-                    '<th style="width:160px">Prodi</th>' +
-                    '<th style="width:60px" class="center">SMT</th>' +
-                    '<th style="width:60px" class="center">SKS</th>' +
-                    '<th style="width:70px" class="center">Minat</th>' +
+                    '<td colspan="8" style="border-top:2px solid black;"></td>' +
+                    '</tr>' +
+                    '<tr>' +
+                    '<td style="width:28px;text-align:center;">NO</td>' +
+                    '<td style="width:90px;text-align:center;">KODE</td>' +
+                    '<td style="padding-left:5px;">MATA KULIAH</td>' +
+                    '<td style="width:70px;text-align:center;">KELAS</td>' +
+                    '<td style="width:120px;text-align:center;">PRODI</td>' +
+                    '<td style="width:40px;text-align:center;">SMT</td>' +
+                    '<td style="width:40px;text-align:center;">SKS</td>' +
+                    '<td style="width:50px;text-align:center;">MINAT</td>' +
                     '</tr>' +
                     '</thead>' +
                     '<tbody>';
@@ -429,17 +479,27 @@
                 rows.forEach(function(r, i) {
                     var prodi = prodiMap[r.kode_program_studi] || r.kode_program_studi || '';
                     html += '<tr>' +
-                        '<td class="center">' + (i + 1) + '</td>' +
-                        '<td>' + (r.kode_matakuliah || '') + '</td>' +
-                        '<td>' + (r.nama_matakuliah || '') + '</td>' +
-                        '<td>' + prodi + '</td>' +
-                        '<td class="center">' + (r.smt_matakuliah || '') + '</td>' +
-                        '<td class="center">' + (r.sks_matakuliah || '') + '</td>' +
-                        '<td class="center">' + (r.jumlah_minat || 0) + '</td>' +
+                        '<td style="text-align:center;">' + (i + 1) + '</td>' +
+                        '<td style="text-align:center;">' + (r.kode_matakuliah || '') + '</td>' +
+                        '<td style="padding-left:5px;">' + (r.nama_matakuliah || '') + '</td>' +
+                        '<td style="text-align:center;">' + (r.nama_kelas || '-') + '</td>' +
+                        '<td style="text-align:center;">' + prodi + '</td>' +
+                        '<td style="text-align:center;">' + (r.smt_matakuliah || '') + '</td>' +
+                        '<td style="text-align:center;">' + (r.sks_matakuliah || '') + '</td>' +
+                        '<td style="text-align:center;">' + (r.jumlah_minat || 0) + '</td>' +
                         '</tr>';
                 });
 
-                html += '</tbody></table></body></html>';
+                html += '</tbody></table>' +
+                    '<div style="float:right;margin-top:20px;">' +
+                    '<table border="0" rules="all0" style="line-height:10px;font-family:Courier New;font-size:12px;">' +
+                    '<tr><td>Yogyakarta, ' + now.toLocaleDateString() + '</td></tr>' +
+                    '<tr><td>Bagian Akademik</td></tr>' +
+                    '<tr><td style="height:60px;">&nbsp;</td></tr>' +
+                    '<tr><td>__________________________</td></tr>' +
+                    '</table>' +
+                    '</div>' +
+                    '</body></html>';
                 return html;
             }
 
@@ -459,27 +519,16 @@
                 win.print();
             }
 
-            function downloadExcelHtml(content, filename) {
-                var blob = new Blob([content], {
-                    type: "application/vnd.ms-excel;charset=utf-8;"
-                });
-                var link = document.createElement("a");
-                link.href = URL.createObjectURL(blob);
-                link.download = filename;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }
-
             function exportExcel() {
-                var rows = getRekapRows();
-                if (!rows.length) {
-                    showError('Tidak ada data untuk diexport.');
+                if (!validateFilters()) {
                     return;
                 }
                 var f = getFilters();
-                var html = buildExportHtml(rows, f);
-                downloadExcelHtml(html, 'rekap_pra_krs_' + f.tahun + '_' + f.semester + '.xls');
+                var url = "{{ url('akademik/perkuliahan/pra-krs/export-excel') }}" +
+                    '?tahun=' + encodeURIComponent(f.tahun) +
+                    '&semester=' + encodeURIComponent(f.semester) +
+                    '&kode_prodi=' + encodeURIComponent(f.kode_prodi);
+                window.location.href = url;
             }
 
             $('#btn_tampilkan').on('click', function() {
@@ -501,7 +550,7 @@
                 exportExcel();
             });
 
-            $.when(loadProdi(), loadTahun()).done(function() {
+            $.when(loadProdi(), loadTahun(), loadFakultas()).done(function() {
                 setDefaultFilter();
             });
         });

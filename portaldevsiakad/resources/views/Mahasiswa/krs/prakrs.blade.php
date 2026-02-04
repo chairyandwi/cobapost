@@ -70,6 +70,7 @@
                                     <th>Aksi</th>
                                     <th>Kode</th>
                                     <th>Matakuliah</th>
+                                    <th>Kelas</th>
                                     <th>SMT</th>
                                     <th>SKS</th>
                                     <th>Minat</th>
@@ -93,6 +94,7 @@
                                     <th>Aksi</th>
                                     <th>Kode</th>
                                     <th>Matakuliah</th>
+                                    <th>Kelas</th>
                                     <th>SMT</th>
                                     <th>SKS</th>
                                     <th>Waktu</th>
@@ -155,6 +157,12 @@
                         },
                         {
                             data: 'nama_matakuliah'
+                        },
+                        {
+                            data: 'nama_kelas',
+                            render: function(data) {
+                                return data ? data : '-';
+                            }
                         },
                         {
                             data: 'smt_matakuliah'
@@ -239,6 +247,12 @@
                         },
                         {
                             data: 'nama_matakuliah'
+                        },
+                        {
+                            data: 'nama_kelas',
+                            render: function(data) {
+                                return data ? data : '-';
+                            }
                         },
                         {
                             data: 'smt_matakuliah'
