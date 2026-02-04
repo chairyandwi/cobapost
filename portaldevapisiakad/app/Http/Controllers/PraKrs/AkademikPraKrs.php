@@ -18,7 +18,8 @@ class AkademikPraKrs extends Controller
     {
         $validation = Validator::make($request->all(), [
             'tahun' => 'required',
-            'semester' => 'required'
+            'semester' => 'required',
+            'kode_prodi' => 'required'
         ]);
 
         if ($validation->fails()) {
@@ -26,5 +27,21 @@ class AkademikPraKrs extends Controller
         }
 
         return $this->prakrs->rekapMinat($request);
+    }
+
+    public function detail(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'tahun' => 'required',
+            'semester' => 'required',
+            'id_tawar' => 'required',
+            'kode_prodi' => 'required'
+        ]);
+
+        if ($validation->fails()) {
+            return response()->json(['error' => $validation->errors()->all()]);
+        }
+
+        return $this->prakrs->detailMinat($request);
     }
 }

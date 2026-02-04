@@ -458,6 +458,19 @@ class Akademik extends Controller
         return view('Akademik/laporan/herregistrasi', compact('title', 'parent_breadcrumb', 'child_breadcrumb'));
     }
 
+    public function perkuliahan_prakrs()
+    {
+        $session_tahun = (Session::has('session_tahun')) ? Session::get('session_tahun') : '';
+        $session_semester = (Session::has('session_semester')) ? Session::get('session_semester') : '';
+        $session_nama_tahunakademik = (Session::has('session_nama_tahunakademik')) ? Session::get('session_nama_tahunakademik') : '';
+
+        $title = "PRA KRS";
+        $parent_breadcrumb = "Perkuliahan";
+        $child_breadcrumb = "PRA KRS";
+
+        return view('Akademik/perkuliahan/prakrs_rekap', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'session_tahun', 'session_semester', 'session_nama_tahunakademik'));
+    }
+
     public function daftarhadirkuliah()
     {
 

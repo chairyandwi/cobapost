@@ -164,6 +164,7 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/akademik/laporan/nilai-matkul", "Akademik@lap_nilai_matkul")->name('lap_nilai_matkul');
         Route::get("/akademik/laporan/detail-ipk-mhs/{id}", "Akademik@lap_detailipkmhs")->name('lap_detail_ipkmhs');
         Route::get("/akademik/laporan/herregistrasi", "Akademik@lap_herregistrasi")->name('lap_herregistrasi');
+        Route::get("/akademik/perkuliahan/pra-krs", "Akademik@perkuliahan_prakrs")->name('akprakrs_perkuliahan');
         Route::get("/akademik/cetak/cetaktahunajaran", "Akademik@cetaktahunajaran")->name('cetaktahunajaran');
         Route::get("/akademik/pengajuancutimahasiswa", "Akademik@pengajuancutimahasiswa")->name('admpengajuancutimahasiswa');
 
