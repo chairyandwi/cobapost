@@ -67,9 +67,7 @@
                         </div>
                         <div class="col-sm-3 d-flex align-items-end">
                             <div class="form-group mb-0">
-                                <button id="btn_tampilkan" class="btn btn-primary mr-1">Tampilkan</button>
-                                <button id="btn_export_pdf" class="btn btn-outline-primary mr-1">Export PDF</button>
-                                <button id="btn_export_excel" class="btn btn-outline-success">Export Excel</button>
+                                <button id="btn_tampilkan" class="btn btn-primary">Tampilkan</button>
                             </div>
                         </div>
                     </div>
@@ -78,7 +76,13 @@
 
             <div class="box">
                 <div class="box-header with-border">
-                    <h6 class="box-subtitle">Rekap minat PRA KRS (urut minat terbanyak).</h6>
+                    <div class="d-flex align-items-center">
+                        <h6 class="box-subtitle mb-0">Rekap minat PRA KRS (urut minat terbanyak).</h6>
+                        <div class="ml-auto">
+                            <button id="btn_export_pdf" class="btn btn-outline-primary btn-sm mr-1">Export PDF</button>
+                            <button id="btn_export_excel" class="btn btn-outline-success btn-sm">Export Excel</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="box-body">
                     <div class="table-responsive">
