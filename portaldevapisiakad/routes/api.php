@@ -239,6 +239,7 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::post("/akademik/lihat-mhs-presensi", "Akademik@data_lihat_mhs_presensi")->name('data_lihat_mhs_presensi');
     Route::post("/akademik/edit-password-dosen", "Akademik@edit_password_dosen")->name('dsnedit_password');
     Route::post("/akademik/edit-passworddosen", "Akademik@edit_passworddosen")->name('dsnedit_passworddosen');
+    Route::post("/akademik/set-host-penawaran", "Akademik@set_host_penawaran")->name('ak_set_host_penawaran');
 
 
     Route::get("/akademik/select-nim", "Akademik@select_nim_tidak_hadir")->name('dsnselect_nim');

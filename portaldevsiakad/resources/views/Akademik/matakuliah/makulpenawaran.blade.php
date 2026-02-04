@@ -65,6 +65,7 @@
                             <thead class="bg-primary">
                                 <tr>
                                     <th>No</th>
+                                    <th>Host</th>
                                     <th>Peserta</th>
                                     <th>Proses</th>
                                     <th>Kode</th>
@@ -345,6 +346,34 @@
                 </div>
                 <!-- /.modal-dialog -->
             </div>
+            <div class="modal fade" id="modal_host_prodi" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Tentukan Prodi Host</h4>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="host_id_tawar">
+                            <div class="form-group">
+                                <label for="host_prodi">Prodi Host</label>
+                                <select id="host_prodi" class="form-control" style="width:100%;"></select>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <button type="button" class="btn btn-rounded btn-warning btn-outline mr-1"
+                                data-dismiss="modal">
+                                <i class="fa fa-times"></i> Close
+                            </button>
+                            <button type="button" class="btn btn-rounded btn-primary btn-outline" id="btn_save_host">
+                                <i class="ti-save-alt"></i> Simpan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
         <!-- /.content -->
     </div>
@@ -354,6 +383,7 @@
         $(document).ready(function() {
             var token = "{{ Session::get('token') }}";
             var userlogin = "{{ Session::get('username') }}";
+            var prodiList = [];
             programstudi();
 
             function programstudi() {
@@ -365,6 +395,7 @@
                         "username": userlogin
                     },
                     success: function(result) {
+                        prodiList = result || [];
                         var jml = result.length;
                         var s = '<option value="">Program Studi</option>';
                         for (i = 0; i < jml; i++) {
@@ -506,6 +537,28 @@
                             data: null,
                             className: 'text-center',
                             render: function(data, type, full, meta) {
+                                var prodiName = (full.nama_program_studi || '');
+                                var isUniversitas = prodiName.toUpperCase().indexOf('UNIVERSITAS') !== -1;
+                                if (!isUniversitas) {
+                                    return '-';
+                                }
+                                var hostLabel = (full.kode_prodi_host_label || full.nama_prodi_host || '').trim();
+                                if (!hostLabel) {
+                                    return '<button class="btn btn-xs btn-outline-primary btn-host" data-id="' +
+                                        full.id_tawar +
+                                        '" data-host=""><i class="fa fa-building"></i> Tentukan</button>';
+                                }
+                                return '<span class="badge badge-info mr-1">' + hostLabel +
+                                    '</span><button class="btn btn-xs btn-outline-secondary btn-host" data-id="' +
+                                    full.id_tawar +
+                                    '" data-host="' + (full.kode_prodi_host || '') +
+                                    '"><i class="fa fa-pencil"></i></button>';
+                            }
+                        },
+                        {
+                            data: null,
+                            className: 'text-center',
+                            render: function(data, type, full, meta) {
                                 if (full.jumlah_peserta < '0') {
                                     return '<a href="javascript:void(0)" class="text-info mr-10" data-toggle="tooltip" data-original-title="Edit">0</a>';
                                 } else {
@@ -568,6 +621,23 @@
                     order: []
                 });
 
+                $('#tbmakulpenawaran tbody').on('click', '.btn-host', function() {
+                    var idTawar = $(this).data('id');
+                    var hostVal = $(this).data('host') || '';
+                    $('#host_id_tawar').val(idTawar);
+                    var options = '<option value="">- Pilih Prodi Host -</option>';
+                    for (var i = 0; i < prodiList.length; i++) {
+                        var p = prodiList[i];
+                        var label = (p.kode_prodi_forlab ? p.kode_prodi_forlab + ' - ' : '') + p.nama_program_studi;
+                        options += '<option value="' + p.kode_program_studi + '">' + label + '</option>';
+                    }
+                    $('#host_prodi').html(options);
+                    if (hostVal) {
+                        $('#host_prodi').val(hostVal);
+                    }
+                    $('#modal_host_prodi').modal('show');
+                });
+
                 $('#tbmakulpenawaran tbody').on('click', '.btn-list-peserta', function() {
                     var table = $("#tbmakulpenawaran").DataTable();
                     var row = table.row($(this).closest('tr'));
@@ -615,7 +685,7 @@
                         'Jadwal : ' + hari + ' | ' + waktu + ', Ruang :' + kd_ruang + ' | ' + nama_kelas
                     );
 
-                    tblistpeserta(id_tawar);
+                    tblistpeserta(id_tawar, id_kelas_mhs);
                 });
 
 
@@ -776,9 +846,40 @@
 
 
             }
+            $('#btn_save_host').on('click', function() {
+                var idTawar = $('#host_id_tawar').val();
+                var kodeHost = $('#host_prodi').val();
+                if (!idTawar || !kodeHost) {
+                    showToastr('error', 'Error!', 'Prodi host wajib dipilih.');
+                    return;
+                }
+                $.ajax({
+                    type: 'POST',
+                    url: "{{ config('setting.second_url') }}akademik/set-host-penawaran",
+                    headers: {
+                        "Authorization": 'Bearer ' + token,
+                        "username": userlogin
+                    },
+                    data: {
+                        id_tawar: idTawar,
+                        kode_prodi_host: kodeHost,
+                        session_nama: "{{ session('nama') }}"
+                    },
+                    success: function(resp) {
+                        if (resp.error) {
+                            showToastr('error', 'Error!', resp.error);
+                            return;
+                        }
+                        $('#modal_host_prodi').modal('hide');
+                        $('#tbmakulpenawaran').DataTable().ajax.reload(null, false);
+                        showToastr('success', 'Success!', 'Host perkuliahan disimpan.');
+                    }
+                });
+            });
+
             var tbdetail2;
 
-            function tblistpeserta(id_tawar) {
+            function tblistpeserta(id_tawar, id_kelas) {
                 tbdetail2 = $('#tblistpeserta').DataTable({
                     bInfo: false,
                     bPaginate: false,
@@ -794,7 +895,8 @@
                             "username": userlogin
                         },
                         data: {
-                            id_tawar: id_tawar
+                            id_tawar: id_tawar,
+                            id_kelas: id_kelas
                         },
                         dataSrc: function(json) {
                             return json;

@@ -1048,6 +1048,24 @@ class Akademik extends Controller
         $listpesertakuliah = $this->akademik->listpesertakuliah($request);
         return $listpesertakuliah;
     }
+    public function set_host_penawaran(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'id_tawar' => 'required',
+            'kode_prodi_host' => 'required',
+        ]);
+
+        if ($validation->fails()) {
+            return response()->json(['error' => $validation->errors()->all()]);
+        }
+
+        $update = $this->akademik->set_host_penawaran($request);
+        if ($update) {
+            return response()->json(['success' => 'Host perkuliahan berhasil disimpan.']);
+        }
+
+        return response()->json(['error' => 'Gagal menyimpan host perkuliahan.']);
+    }
     public function edit_konversi_rpl_mhs(Request $request)
     {
 

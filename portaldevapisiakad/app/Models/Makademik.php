@@ -1175,10 +1175,26 @@ class Makademik extends Model
     public function select_mhs_peserta(Request $request)
     {
         $search = $request->search ?? '';
+        $kodeProdi = trim((string) ($request->kode_prodi ?? ''));
+        $kodeProdiUpper = strtoupper($kodeProdi);
+        $isUniversitas = $kodeProdi === '' || in_array($kodeProdiUpper, ['UNIVERSITAS', 'UNIV', 'UNV', '0', '00', 'ALL', '-'], true);
+        if (!$isUniversitas && $kodeProdi !== '') {
+            $namaProdi = DB::table('akd_program_studi')
+                ->where('kode_program_studi', $kodeProdi)
+                ->value('nama_program_studi');
+            if ($namaProdi && stripos($namaProdi, 'UNIVERSITAS') !== false) {
+                $isUniversitas = true;
+            }
+        }
 
-        $select_mhs_peserta = DB::table('akd_mahasiswa')
-            ->select('nim', 'nama_mahasiswa')
-            ->where('kode_program_studi', $request->kode_prodi)
+        $query = DB::table('akd_mahasiswa')
+            ->select('nim', 'nama_mahasiswa');
+
+        if (!$isUniversitas) {
+            $query->where('kode_program_studi', $kodeProdi);
+        }
+
+        $select_mhs_peserta = $query
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('nim', 'like', "%$search%")
@@ -1553,13 +1569,21 @@ class Makademik extends Model
 
         if ($request->tipe == 'Dekanat') {
             $makulpenawaran = DB::select("SELECT akd_penawaran_matakuliah.*, akd_matakuliah.*, akd_kelas_kuliah.*, akd_program_studi.*,
+            IFNULL(peserta.jumlah_peserta_real, 0) AS jumlah_peserta,
             CONCAT_WS('-',DATE_FORMAT(jam_mulai,'%H:%i'), DATE_FORMAT(jam_selesai,'%H:%i')) AS waktu, simpeg_pegawai.*,
+            host.nama_program_studi AS nama_prodi_host, host.kode_prodi_forlab AS kode_prodi_host_label,
             CONCAT_WS('', dosen1.gelar_depan, dosen1.nama, dosen1.gelar_belakang) AS dosen1,
             CONCAT_WS('', dosen2.gelar_depan, dosen2.nama, dosen2.gelar_belakang) AS dosen2
             FROM akd_penawaran_matakuliah
             JOIN akd_matakuliah ON akd_penawaran_matakuliah.id_matakuliah=akd_matakuliah.id_matakuliah
             JOIN akd_kelas_kuliah ON akd_penawaran_matakuliah.id_tawar=akd_kelas_kuliah.id_tawar
             JOIN akd_program_studi ON akd_penawaran_matakuliah.kode_program_studi=akd_program_studi.kode_program_studi
+            LEFT JOIN akd_program_studi host ON host.kode_program_studi = akd_penawaran_matakuliah.kode_prodi_host
+            LEFT JOIN (
+                SELECT id_kelas, COUNT(*) AS jumlah_peserta_real
+                FROM akd_detail_krs
+                GROUP BY id_kelas
+            ) peserta ON peserta.id_kelas = akd_kelas_kuliah.id_kelas
             LEFT JOIN simpeg_pegawai dosen1 ON akd_penawaran_matakuliah.kode_dosen=dosen1.id
             LEFT JOIN simpeg_pegawai dosen2 ON akd_penawaran_matakuliah.kode_dosen2=dosen2.id
             WHERE akd_penawaran_matakuliah.tahun='" . $request->tahun . "' AND akd_penawaran_matakuliah.semester='" . $request->semester . "' AND akd_program_studi.kode_fakultas = '" . $request->kode_fakultas . "' AND akd_program_studi.nama_program_studi LIKE '%" . $request->nama_program_studi . "%' ORDER BY akd_penawaran_matakuliah.created_at DESC");
@@ -1619,12 +1643,20 @@ class Makademik extends Model
             //     AND akd_penawaran_matakuliah.id_matakuliah NOT IN (SELECT id_matakuliah_lama FROM akd_konversi_matakuliah  ORDER BY akd_penawaran_matakuliah.created_at DESC)
             // ");
             $makulpenawaran = DB::select("SELECT akd_penawaran_matakuliah.*, akd_matakuliah.*, akd_kelas_kuliah.*, akd_program_studi.*,
+            IFNULL(peserta.jumlah_peserta_real, 0) AS jumlah_peserta,
             CONCAT_WS('-',DATE_FORMAT(jam_mulai,'%H:%i'), DATE_FORMAT(jam_selesai,'%H:%i')) AS waktu, simpeg_pegawai.*, IF(akd_penawaran_matakuliah.semester = '1', CONCAT_WS('','Ganjil ', CONCAT_WS('/',tahun, tahun+1) ) , CONCAT_WS('','Genap ', CONCAT_WS('/',tahun, tahun+1))) AS tahun_akademik,
+            host.nama_program_studi AS nama_prodi_host, host.kode_prodi_forlab AS kode_prodi_host_label,
             CONCAT_WS('', gelar_depan, nama, gelar_belakang) AS fullname
             FROM akd_kelas_kuliah
             JOIN akd_penawaran_matakuliah ON akd_penawaran_matakuliah.id_tawar=akd_kelas_kuliah.id_tawar
             JOIN akd_matakuliah ON akd_penawaran_matakuliah.id_matakuliah=akd_matakuliah.id_matakuliah
             JOIN akd_program_studi ON akd_penawaran_matakuliah.kode_program_studi=akd_program_studi.kode_program_studi
+            LEFT JOIN akd_program_studi host ON host.kode_program_studi = akd_penawaran_matakuliah.kode_prodi_host
+            LEFT JOIN (
+                SELECT id_kelas, COUNT(*) AS jumlah_peserta_real
+                FROM akd_detail_krs
+                GROUP BY id_kelas
+            ) peserta ON peserta.id_kelas = akd_kelas_kuliah.id_kelas
             JOIN simpeg_pegawai ON akd_penawaran_matakuliah.kode_dosen = simpeg_pegawai.id
             WHERE akd_penawaran_matakuliah.tahun='" . $request->tahun . "' AND akd_penawaran_matakuliah.semester='" . $request->semester . "' AND (akd_penawaran_matakuliah.kode_dosen = '" . $request->kode_dosen . "' OR akd_penawaran_matakuliah.kode_dosen2 = '" . $request->kode_dosen . "') AND akd_program_studi.nama_program_studi LIKE '%" . $request->nama_program_studi . "%' AND akd_kelas_kuliah.jumlah_peserta > 0");
         } else {
@@ -1706,16 +1738,24 @@ class Makademik extends Model
             // ORDER BY akd_penawaran_matakuliah.created_at DESC");
 
             $makulpenawaran = DB::select("SELECT akd_penawaran_matakuliah.*, akd_matakuliah.*, akd_kelas_kuliah.*, akd_program_studi.*,
+            IFNULL(peserta.jumlah_peserta_real, 0) AS jumlah_peserta,
             CONCAT_WS('-',DATE_FORMAT(jam_mulai,'%H:%i'), DATE_FORMAT(jam_selesai,'%H:%i')) AS waktu, dosen1.id AS id_dosen1,dosen1.nidn AS nidn_dosen1,dosen1.nama AS nama_dosen1,dosen1.gelar_depan AS gelar_depan_dosen1,akd_penawaran_matakuliah.kode_program_studi AS kode_prodi,akd_penawaran_matakuliah.id_tawar AS kd_tawar,
             dosen1.gelar_belakang AS gelar_belakang_dosen1,dosen2.id AS id_dosen2,dosen2.nidn AS nidn_dosen2,dosen2.nama AS nama_dosen2,dosen2.gelar_depan AS gelar_depan_dosen2,
             dosen2.gelar_belakang AS gelar_belakang_dosen2,  IF(akd_penawaran_matakuliah.semester = '1', CONCAT_WS('','Ganjil ', CONCAT_WS('/',tahun, tahun+1) ) ,
             CONCAT_WS('','Genap ', CONCAT_WS('/',tahun, tahun+1))) AS tahun_akademik,
+            host.nama_program_studi AS nama_prodi_host, host.kode_prodi_forlab AS kode_prodi_host_label,
             CONCAT_WS('', dosen1.gelar_depan, dosen1.nama, dosen1.gelar_belakang) AS dosen1,
             CONCAT_WS('', dosen2.gelar_depan, dosen2.nama, dosen2.gelar_belakang) AS dosen2, akd_kelas_kuliah.id_kelas AS id_kelas_mhs
             FROM akd_penawaran_matakuliah
             JOIN akd_matakuliah ON akd_penawaran_matakuliah.id_matakuliah=akd_matakuliah.id_matakuliah
             JOIN akd_kelas_kuliah ON akd_penawaran_matakuliah.id_tawar=akd_kelas_kuliah.id_tawar
             JOIN akd_program_studi ON akd_penawaran_matakuliah.kode_program_studi=akd_program_studi.kode_program_studi
+            LEFT JOIN akd_program_studi host ON host.kode_program_studi = akd_penawaran_matakuliah.kode_prodi_host
+            LEFT JOIN (
+                SELECT id_kelas, COUNT(*) AS jumlah_peserta_real
+                FROM akd_detail_krs
+                GROUP BY id_kelas
+            ) peserta ON peserta.id_kelas = akd_kelas_kuliah.id_kelas
             LEFT JOIN simpeg_pegawai dosen1 ON akd_penawaran_matakuliah.kode_dosen=dosen1.id
             LEFT JOIN simpeg_pegawai dosen2 ON akd_penawaran_matakuliah.kode_dosen2=dosen2.id
             WHERE akd_penawaran_matakuliah.tahun='" . $request->tahun . "' AND akd_penawaran_matakuliah.semester='" . $request->semester . "'  AND akd_program_studi.nama_program_studi LIKE '%" . $request->nama_program_studi . "%' ORDER BY akd_penawaran_matakuliah.created_at DESC");
@@ -1825,6 +1865,10 @@ class Makademik extends Model
     }
     public function listpesertakuliah(Request $request)
     {
+        $where = !empty($request->id_kelas)
+            ? "akd_kelas_kuliah.id_kelas = '" . $request->id_kelas . "'"
+            : "akd_penawaran_matakuliah.id_tawar = '" . $request->id_tawar . "'";
+
         $listpesertakuliah = DB::select("SELECT *
         FROM akd_detail_krs
         JOIN akd_krs ON akd_krs.id_krs = akd_detail_krs.id_krs 
@@ -1833,9 +1877,24 @@ class Makademik extends Model
         JOIN akd_penawaran_matakuliah ON akd_kelas_kuliah.id_tawar = akd_penawaran_matakuliah.id_tawar 
         JOIN akd_mahasiswa ON akd_heregistrasi.nim = akd_mahasiswa.nim 
         JOIN akd_program_studi ON akd_mahasiswa.kode_program_studi = akd_program_studi.kode_program_studi 
-        WHERE akd_penawaran_matakuliah.id_tawar ='" . $request->id_tawar . "' ORDER BY akd_mahasiswa.nim ASC");
+        WHERE {$where} ORDER BY akd_mahasiswa.nim ASC");
 
         return $listpesertakuliah;
+    }
+
+    public function set_host_penawaran(Request $request)
+    {
+        $sessionNama = $request->session_nama ?? session('nama');
+
+        $update = DB::table('akd_penawaran_matakuliah')
+            ->where('id_tawar', $request->id_tawar)
+            ->update([
+                'kode_prodi_host' => $request->kode_prodi_host,
+                'name_updated' => $sessionNama,
+                'updated_at' => now(),
+            ]);
+
+        return $update;
     }
     public function edit_konversi_rpl(Request $request)
     {
