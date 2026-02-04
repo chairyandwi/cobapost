@@ -747,9 +747,9 @@ class Mahasiswa extends Controller
         $select_khs2 = $this->mahasiswa->select_khs2($request);
         return $select_khs2;
     }
-    public function datakuesionerdosen(Request $request)
+    public function datakuesionerdosen()
     {
-        $datakuesionerdosen = $this->mahasiswa->datakuesionerdosen($request);
+        $datakuesionerdosen = $this->mahasiswa->datakuesionerdosen();
         return $datakuesionerdosen;
     }
 

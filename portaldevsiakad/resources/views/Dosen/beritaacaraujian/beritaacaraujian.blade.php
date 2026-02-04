@@ -89,7 +89,7 @@
                 <div class="modal-dialog modal-lg" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                        <h4 class="modal-title">Berita Acara Input Nilai - <b id="ba_nama_matakuliah"></b></h4>
+                            <h4 class="modal-title">Berita Acara Input Nilai</h4>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span></button>
                         </div>
@@ -130,14 +130,6 @@
                                         <input class="form-control" type="number" name="jml_mhs" id="jml_mhs">
                                         <span class="text-danger" style="font-size: 0.8em">Jumlah NIM dalam
                                             presensi</span>
-                                    </div>
-                                    <div class="col-sm-4 d-flex align-items-center">
-                                        <div class="form-check form-check-inline ml-0">
-                                            <input class="form-check-input" type="checkbox" id="auto_jml_mhs">
-                                            <label class="form-check-label mb-0" for="auto_jml_mhs">
-                                                Sesuai peserta kelas
-                                            </label>
-                                        </div>
                                     </div>
                                 </div>
                                 {{-- <div class="form-group row">
@@ -523,7 +515,6 @@
                 order: []
             });
 
-
             function autopertemuanba(id) {
                 $.ajax({
                     url: "{{ config('setting.second_url') }}akademik/autopertemuan-ba",
@@ -606,18 +597,8 @@
                 $tr = $(this).closest('tr');
                 var data = table.row($tr).data();
                 var id_kelas = $(this).data('id');
-                var nama_matakuliah = data ? data.nama_matakuliah : '';
-                var kode_matakuliah = data ? data.kode_matakuliah : '';
-                var jumlah_peserta = data ? data.jumlah_peserta : '';
                 $('#id_kelas').val(id_kelas);
                 $('#bantuan_nim').data('id', id_kelas);
-                if (kode_matakuliah) {
-                    $('#ba_nama_matakuliah').text(kode_matakuliah + ' - ' + nama_matakuliah);
-                } else {
-                    $('#ba_nama_matakuliah').text(nama_matakuliah);
-                }
-                $('#jml_mhs').data('peserta', jumlah_peserta).val('').prop('readonly', false);
-                $('#auto_jml_mhs').prop('checked', false);
                 $('#modal_add').modal('show');
 
                 $('.selectnim').select2({
@@ -1008,17 +989,6 @@
                 console.log(id);
                 help_nim(id);
                 $('#modal-bantuan').modal('show');
-            });
-
-            $('#auto_jml_mhs').on('change', function() {
-                if (this.checked) {
-                    var peserta = $('#jml_mhs').data('peserta');
-                    if (peserta !== undefined && peserta !== null && peserta !== '') {
-                        $('#jml_mhs').val(peserta).prop('readonly', true);
-                    }
-                } else {
-                    $('#jml_mhs').val('').prop('readonly', false);
-                }
             });
 
 

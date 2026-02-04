@@ -110,81 +110,6 @@
                     </form>
                 </div>
             </div>
-
-            <div class="modal fade" id="modal_ba_ujian" tabindex="-1" role="dialog">
-                <div class="modal-dialog modal-lg" role="document">
-                    <form id="form_ba_ujian" method="POST">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h4 class="modal-title">Berita Acara Input Nilai - <b id="ba_nama_matakuliah"></b></h4>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                    <span>&times;</span>
-                                </button>
-                            </div>
-                            <div class="modal-body">
-                                <input class="form-control" type="hidden" name="id_kelas" id="ba_id_kelas">
-                                <div class="form-group row">
-                                    <label class="col-form-label col-md-3">Date</label>
-                                    <div class="col-md-6">
-                                        <input class="form-control" type="date" name="tgl_ujian" required>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-sm-3 col-form-label">Jenis Ujian</label>
-                                    <div class="col-sm-6">
-                                        <select class="form-control" name="jenis_ujian" id="ba_jenis_ujian" required>
-                                            <option value="">Pilih</option>
-                                            <option value="uts">UTS</option>
-                                            <option value="uas">UAS</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-sm-3 col-form-label">Jam Mulai</label>
-                                    <div class="col-sm-6">
-                                        <input class="form-control" type="time" name="jam_mulai" required>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-sm-3 col-form-label">Jam Selesai</label>
-                                    <div class="col-sm-6">
-                                        <input class="form-control" type="time" name="jam_selesai" required>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-sm-3 col-form-label">Jumlah Mahasiswa</label>
-                                    <div class="col-sm-4">
-                                        <input class="form-control" type="number" name="jml_mhs" id="ba_jml_mhs" required>
-                                        <span class="text-danger" style="font-size: 0.8em">Jumlah NIM dalam presensi</span>
-                                    </div>
-                                    <div class="col-sm-4 d-flex align-items-center">
-                                        <div class="form-check form-check-inline ml-0">
-                                            <input class="form-check-input" type="checkbox" id="ba_auto_jml_mhs">
-                                            <label class="form-check-label mb-0" for="ba_auto_jml_mhs">
-                                                Sesuai peserta kelas
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-sm-3 col-form-label">NIM Tidak Hadir</label>
-                                    <div class="col-sm-6">
-                                        <textarea rows="4" class="form-control" name="nim_tidak_hadir"
-                                            placeholder="Contoh pengisian: 164200000001#164200000002"></textarea>
-                                        <span class="text-danger" style="font-size: 0.8em"> * Gunakan # sebagai pemisah
-                                            antar nim mahasiswa <b> bukan spasi </b>, Contoh:
-                                            164200000001#164200000002#1642...</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-warning" data-dismiss="modal">Close</button>
-                                <button type="submit" class="btn btn-primary" id="btnSubmitBaUjian">Save</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
         </section>
         <!-- /.content -->
     </div>
@@ -269,23 +194,17 @@
                                 '<a href="{{ route('form_input_nilai_uts_dosen') }}?id_kelas=' +
                                 full.id_kelas +
                                 '" class="btn btn-xs btn-info" title="Lihat Form Input Nilai UTS"><i class="fa fa-pencil"></i> UTS</a>' :
-                                '<a href="javascript:void(0)" class="btn btn-xs btn-default bt_input_ba" data-id="' +
-                                full.id_kelas +
-                                '" data-jenis="uts" data-kode="' + full.kode_matakuliah +
-                                '" data-nama="' + full.nama_matakuliah +
-                                '" data-peserta="' + full.jumlah_peserta +
-                                '" title="Silahkan Input BA UTS terlebih dahulu">Input BA</a>';
+                                '<a href="{{ route('berita_acara_ujian_dosen') }}?id_kelas=' + full
+                                .id_kelas +
+                                '" class="btn btn-xs btn-default" title="Silahkan Input BA UTS terlebih dahulu">Input BA</a>';
 
                             var btnuas = full.bt_uas == 1 ?
                                 '<a href="{{ route('form_input_nilai_uas_dosen') }}?id_kelas=' +
                                 full.id_kelas +
                                 '" class="btn btn-xs btn-primary" title="Lihat Form Input Nilai UAS (Angka)"><i class="fa fa-pencil"></i> UAS</a>' :
-                                '<a href="javascript:void(0)" class="btn btn-xs btn-default bt_input_ba" data-id="' +
-                                full.id_kelas +
-                                '" data-jenis="uas" data-kode="' + full.kode_matakuliah +
-                                '" data-nama="' + full.nama_matakuliah +
-                                '" data-peserta="' + full.jumlah_peserta +
-                                '" title="Silahkan Input BA UAS terlebih dahulu">Input BA</a>';
+                                '<a href="{{ route('berita_acara_ujian_dosen') }}?id_kelas=' + full
+                                .id_kelas +
+                                '" class="btn btn-xs btn-default" title="Silahkan Input BA UTS terlebih dahulu">Input BA</a>';
 
                             return btnkomposisi + ' | ' + btntugas + ' | ' + btnuts + ' | ' + btnuas;
                         }
@@ -410,63 +329,6 @@
                 });
             });
 
-            $('#tbmakulpenawaran').on('click', '.bt_input_ba', function() {
-                var id_kelas = $(this).data('id');
-                var jenis_ujian = $(this).data('jenis');
-                var nama_matakuliah = $(this).data('nama');
-                var kode_matakuliah = $(this).data('kode');
-                var jumlah_peserta = $(this).data('peserta');
-                $('#ba_id_kelas').val(id_kelas);
-                $('#ba_jenis_ujian').val(jenis_ujian);
-                $('#ba_nama_matakuliah').text(kode_matakuliah + ' - ' + nama_matakuliah);
-                $('#ba_jml_mhs').data('peserta', jumlah_peserta).val('').prop('readonly', false);
-                $('#ba_auto_jml_mhs').prop('checked', false);
-                $('#modal_ba_ujian').modal('show');
-            });
-
-            $('#ba_auto_jml_mhs').on('change', function() {
-                if (this.checked) {
-                    var peserta = $('#ba_jml_mhs').data('peserta');
-                    if (peserta !== undefined && peserta !== null && peserta !== '') {
-                        $('#ba_jml_mhs').val(peserta).prop('readonly', true);
-                    }
-                } else {
-                    $('#ba_jml_mhs').val('').prop('readonly', false);
-                }
-            });
-
-            $('#form_ba_ujian').on('submit', function(event) {
-                event.preventDefault();
-                var form_data = $(this).serialize();
-                $.ajax({
-                    url: "{{ config('setting.second_url') }}akademik/simpan-ba-ujian",
-                    method: "POST",
-                    data: form_data,
-                    dataType: "json",
-                    headers: {
-                        "Authorization": 'Bearer ' + token,
-                        "username": userlogin
-                    },
-                    beforeSend: function() {
-                        $("#btnSubmitBaUjian").prop('disabled', true);
-                    },
-                    success: function(data) {
-                        if (data.error) {
-                            showToastr('error', 'Error!', data.error);
-                        } else if (data.success) {
-                            $('#modal_ba_ujian').modal('hide');
-                            showToastr('success', 'Success!', data.success);
-                            $('#form_ba_ujian')[0].reset();
-                            $('#tbmakulpenawaran').DataTable().ajax.reload();
-                        }
-                        $("#btnSubmitBaUjian").prop('disabled', false);
-                    },
-                    error: function() {
-                        showToastr('error', 'Error!', 'Gagal menyimpan BA Ujian.');
-                        $("#btnSubmitBaUjian").prop('disabled', false);
-                    }
-                })
-            });
 
         });
     </script>

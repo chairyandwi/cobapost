@@ -963,6 +963,7 @@ CREATE TABLE `akd_matakuliah` (
   `kode_sifat_matakuliah` varchar(1) DEFAULT NULL,
   `kode_jenis_matakuliah` varchar(1) DEFAULT NULL,
   `kode_program_studi` varchar(5) NOT NULL,
+  `kode_program_studi_penyelenggara` varchar(5) DEFAULT NULL,
   `kode_fakultas` varchar(5) DEFAULT NULL,
   `dosen_pengampu` varchar(15) DEFAULT NULL,
   `kode_bayar` tinyint DEFAULT '0',
@@ -977,6 +978,7 @@ CREATE TABLE `akd_matakuliah` (
   KEY `tahun_kurikulum` (`tahun_kurikulum`),
   KEY `kode_matakuliah` (`kode_matakuliah`),
   KEY `kode_program_studi` (`kode_program_studi`),
+  KEY `kode_program_studi_penyelenggara` (`kode_program_studi_penyelenggara`),
   KEY `kode_fakultas` (`kode_fakultas`),
   KEY `dosen_pengampu` (`dosen_pengampu`),
   KEY `idx_mk_id` (`id_matakuliah`)

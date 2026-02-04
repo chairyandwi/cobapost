@@ -1,25 +1,6 @@
 @extends('layout')
 
 @section('content')
-    <style>
-        #kgtuser {
-            width: 100% !important;
-        }
-        .dataTables_wrapper .dataTables_length select {
-            width: auto;
-            min-width: 90px;
-        }
-        .dataTables_wrapper .dataTables_length label {
-            margin-bottom: 0;
-        }
-        .dataTables_wrapper .dt-buttons {
-            display: block;
-            margin-bottom: 6px;
-        }
-        .dataTables_wrapper .dt-length-row {
-            margin-bottom: 8px;
-        }
-    </style>
     <div class="container-full">
         <div class="content-header">
             <div class="d-flex align-items-center">
@@ -292,17 +273,13 @@
             // var token = $('#token').val();
             var table = $("#kgtuser").DataTable({
                 destroy: true,
-                dom: 'B<"dt-length-row"l>frtip',
+                dom: 'Bfrtip',
                 buttons: [
                     'copy', 'csv', 'excel'
                 ],
                 // responsive: true,
-                autoWidth: false,
+                // autoWidth: false,
                 pageLength: 10,
-                lengthMenu: [
-                    [10, 20, 50, 100],
-                    [10, 20, 50, 100]
-                ],
                 processing: true,
                 lengthChange: true,
                 searching: false,
@@ -357,12 +334,12 @@
                     {
                         data: null,
                         render: function(data, type, full, meta) {
-                            if (full.aktif == '1' || full.aktif == 1) {
+                            if (full.trash == '1') {
                                 return '<a href="javascript:void(0)" class="text-info mr-10" id="bt_edit" data-toggle="tooltip" data-original-title="Edit"><i class="ti-marker-alt"></i></a> | <a href="javascript:void(0)" class="text-danger del" data-id="' +
                                     full.id_user +
                                     '" data-original-title="Delete" data-toggle="tooltip"><i class="ti-trash"></i></a> | <a href="javascript:void(0)" class="text-success mr-10 nonaktif" data-id="' +
                                     full.id_user +
-                                    '" data-nilai="2" data-toggle="tooltip" data-original-title="Nonaktifkan" ><i class="ti-power-off"></i></a>';
+                                    '" data-nilai="0" data-toggle="tooltip" data-original-title="Nonaktifkan" ><i class="ti-power-off"></i></a>';
                             } else {
                                 return '<a href="javascript:void(0)" class="text-info mr-10" id="bt_edit" data-toggle="tooltip"  data-original-title="Edit"><i class="ti-marker-alt"></i></a> | <a href="javascript:void(0)" class="text-danger del" data-id="' +
                                     full.id_user +

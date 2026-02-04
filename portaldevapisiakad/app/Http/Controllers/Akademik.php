@@ -10,13 +10,11 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\Makademik;
 use App\Exports\TemplateUTSExport;
 use App\Exports\TemplateUASExport;
-use App\Exports\TemplateTugasExport;
 use App\Exports\ExportBeritaAcara;
 use App\Exports\DHMDExport;
 use App\Exports\TemplatePresensiExport;
 use App\Imports\NilaiUTSImport;
 use App\Imports\NilaiUASImport;
-use App\Imports\NilaiTugasImport;
 use App\Imports\PresensiImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
@@ -484,12 +482,6 @@ class Akademik extends Controller
         return (new TemplateUASExport($id))->download('Template_Input_Nilai_UAS.xlsx');
     }
 
-    public function templatenilai_tugas_export(Request $request)
-    {
-        $id = $request->id_kelas;
-        return (new TemplateTugasExport($id))->download('Template_Input_Nilai_Tugas.xlsx');
-    }
-
     public function templatepresensiexport(Request $request)
     {
         $id = $request->id_kelas;
@@ -545,22 +537,6 @@ class Akademik extends Controller
         if ($request->hasFile('fileimport')) {
             $file = $request->file('fileimport');
             Excel::import(new NilaiUASImport(), $file);
-            return response()->json(['success' => 'Data berhasil di simpan !']);
-        }
-        return response()->json(['error' => 'Please choose file before']);
-    }
-
-    public function import_nilai_tugas(Request $request)
-    {
-
-        $this->validate($request, [
-            'fileimport' => 'required|mimes:xls,xlsx'
-        ]);
-
-
-        if ($request->hasFile('fileimport')) {
-            $file = $request->file('fileimport');
-            Excel::import(new NilaiTugasImport(), $file);
             return response()->json(['success' => 'Data berhasil di simpan !']);
         }
         return response()->json(['error' => 'Please choose file before']);
@@ -789,11 +765,6 @@ class Akademik extends Controller
     public function tampil_tahunajaran()
     {
         $tahunajaran = $this->akademik->tampiltahunangkatan();
-        return $tahunajaran;
-    }
-    public function tampil_tahunajaran_all()
-    {
-        $tahunajaran = $this->akademik->tampiltahunangkatan_all();
         return $tahunajaran;
     }
     public function tampil_tahunajaranmaba()
@@ -2126,28 +2097,12 @@ class Akademik extends Controller
     }
     public function ubahstatus_user(Request $request)
     {
-        $validation = Validator::make($request->all(), [
-            'id_user' => 'required',
-            'send_value' => 'required'
-        ]);
-
-        if ($validation->fails()) {
-            return response()->json(['error' => $validation->errors()->all()]);
-        }
-
         $ubahstatususer = DB::table('user')
             ->where('id_user', $request->id_user)
             ->update([
-                'aktif'  =>  $request->send_value,
-                'last_update' => now(),
-                'updated_at' => now()
+                'aktif'  =>  $request->send_value
             ]);
-
-        if ($ubahstatususer) {
-            return response()->json(['success' => 'Status user berhasil diubah.']);
-        }
-
-        return response()->json(['error' => 'Status user gagal diubah.']);
+        return $ubahstatususer;
     }
     // Daftar Hadir Kuliah
     public function daftarhadirkuliah(Request $request)
@@ -2209,11 +2164,6 @@ class Akademik extends Controller
         $datacetaktranskipnilaikurikulum = $this->akademik->cetaktranskipnilaikurikulum($request);
         return $datacetaktranskipnilaikurikulum;
     }
-    public function cetaktranskipictkurikulum(Request $request)
-    {
-        $datacetaktranskipictkurikulum = $this->akademik->cetaktranskipictkurikulum($request);
-        return $datacetaktranskipictkurikulum;
-    }
     public function cekkalenderbatasinputnilai(Request $request)
     {
         $datacekkalenderbatasinputnilai = $this->akademik->cekkalenderbatasinputnilai($request);
@@ -2239,12 +2189,6 @@ class Akademik extends Controller
         $datalap_ipk_Mahasiswa_detail = $this->akademik->lap_ipk_Mahasiswa_detail($request);
         return $datalap_ipk_Mahasiswa_detail;
     }
-
-    public function laporan_terancam_do(Request $request)
-    {
-        $data = $this->akademik->laporan_terancam_do($request);
-        return $data;
-    }
     public function forminputcamaba(Request $request)
     {
         $dataforminputcamaba = $this->akademik->forminputcamaba($request);
@@ -2255,27 +2199,6 @@ class Akademik extends Controller
     {
         $datatranskipnilai = $this->akademik->transkipnilai($request);
         return $datatranskipnilai;
-    }
-    // Transkip ICT
-    public function transkipict(Request $request)
-    {
-        $datatranskipict = $this->akademik->transkipict($request);
-        return $datatranskipict;
-    }
-    public function transkipict_detail(Request $request)
-    {
-        $datadetail = $this->akademik->transkipict_detail($request);
-        return $datadetail;
-    }
-    public function transkipict_preview(Request $request)
-    {
-        $datapreview = $this->akademik->transkipict_preview($request);
-        return $datapreview;
-    }
-    public function khs_all(Request $request)
-    {
-        $data = $this->akademik->khs_all($request);
-        return $data;
     }
     // Transkip Akademik
     public function transkipakademik(Request $request)
@@ -3590,7 +3513,7 @@ class Akademik extends Controller
             akd_heregistrasi.nim AS nim_mhs,
             akd_mahasiswa.nama_mahasiswa AS nama_mhs,
             akd_mahasiswa.semester AS smt_mhs,
-            ROUND(COALESCE(AVG(akd_kuesioner_dosen.nilai), 0) * 20, 2) AS nilai_kuesioner,
+            akd_kuesioner_dosen.nilai AS nilai_kuesioner,
             MAX(akd_kuesioner_dosen.id_kuesioner) AS id_kuesioner
         FROM akd_detail_krs
         JOIN akd_krs ON akd_krs.id_krs = akd_detail_krs.id_krs

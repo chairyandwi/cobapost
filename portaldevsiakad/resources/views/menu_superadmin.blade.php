@@ -230,6 +230,10 @@
                                             class="path1"></span><span class="path2"></span></i>Daftar Hadir
                                     Kuliah</a>
                             </li>
+                            <li class="{{ request()->is('akademik/perkuliahan/pra-krs') ? 'active' : '' }}">
+                                <a href="{{ url('akademik/perkuliahan/pra-krs') }}"><i class="icon-Commit"><span
+                                            class="path1"></span><span class="path2"></span></i>PRA KRS</a>
+                            </li>
                             <li class="{{ request()->is('akademik/aktivitas_mahasiswa') ? 'active' : '' }}">
                                 <a href="{{ url('akademik/aktivitas_mahasiswa') }}" title="Aktivitas Mahasiswa"><i
                                         class="icon-Commit"><span class="path1"></span><span
@@ -246,10 +250,6 @@
                                             class="path1"></span><span class="path2"></span></i>Kartu
                                     Rencana
                                     Studi</a>
-                            </li>
-                            <li class="{{ request()->is('akademik/perkuliahan/pra-krs') ? 'active' : '' }}">
-                                <a href="{{ url('akademik/perkuliahan/pra-krs') }}"><i class="icon-Commit"><span
-                                            class="path1"></span><span class="path2"></span></i>PRA KRS</a>
                             </li>
                             <li class="{{ request()->is('akademik/hasilstudi') ? 'active' : '' }}">
                                 <a href="{{ url('akademik/hasilstudi') }}"><i class="icon-Commit"><span
@@ -333,11 +333,6 @@
                                 <a href="{{ url('akademik/transkipnilai') }}"><i class="icon-Commit"><span
                                             class="path1"></span><span class="path2"></span></i>Transkip
                                     Nilai</a>
-                            </li>
-                            <li class="{{ request()->is('akademik/transkipict') ? 'active' : '' }}">
-                                <a href="{{ url('akademik/transkipict') }}"><i class="icon-Commit"><span
-                                            class="path1"></span><span class="path2"></span></i>Transkip
-                                    ICT</a>
                             </li>
                             <li class="{{ request()->is('akademik/transkipakademik') ? 'active' : '' }}">
                                 <a href="{{ url('akademik/transkipakademik') }}"><i class="icon-Commit"><span
@@ -455,10 +450,6 @@
                             <li class="{{ Route::is('dispensasi') ? 'active' : '' }}">
                                 <a href="{{ route('dispensasi') }}"><i class="icon-Commit"><span
                                             class="path1"></span><span class="path2"></span></i>Dispensasi</a>
-                            </li>
-                            <li class="{{ Route::is('lap_terancam_do') ? 'active' : '' }}">
-                                <a href="{{ route('lap_terancam_do') }}"><i class="icon-Commit"><span
-                                            class="path1"></span><span class="path2"></span></i>Laporan Terancam DO</a>
                             </li>
 
                         </ul>

@@ -14,10 +14,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get("/", "LoginController@index")->name('login');
-Route::post("/logout", "LoginController@logout")->name('logout');
-Route::post("/makesession-pegawai", "LoginController@make_session_pegawai")->name('makesession_pegawai');
-Route::post("/makesession-mahasiswa", "LoginController@make_session_mahasiswa")->name('make_session_mahasiswa');
-Route::post("/makesession-dosen", "LoginController@make_session_dosen")->name('make_session_dosen');
+Route::get("/logout", "LoginController@logout")->name('logout');
+Route::get("/makesession-pegawai", "LoginController@make_session_pegawai")->name('makesession_pegawai');
+Route::get("/makesession-mahasiswa", "LoginController@make_session_mahasiswa")->name('make_session_mahasiswa');
+Route::get("/makesession-dosen", "LoginController@make_session_dosen")->name('make_session_dosen');
 Route::get("/get-session-ta", "Akademik@getsession_ta")->name('getsession_ta');
 
 Route::middleware(['ceklogin'])->group(function () {
@@ -28,9 +28,9 @@ Route::middleware(['ceklogin'])->group(function () {
     Route::get("/check-session", "Mahasiswa@check_session")->name('check_session');
     Route::get("/home", "Akademik@index")->name('home');
     Route::get("/akademik/make-session", "Akademik@make_session")->name('make_session');
-    Route::post("/admin/impersonate", "AdminImpersonationController@impersonate")->name('admin.impersonate')->middleware(['cekpegawai']);
-    Route::post("/admin/impersonate/stop", "AdminImpersonationController@stop")->name('admin.impersonate.stop');
-    Route::get("/admin/impersonate/suggest", "AdminImpersonationController@suggest")->name('admin.impersonate.suggest')->middleware(['cekpegawai']);
+    Route::post("/admin/impersonate", "AdminImpersonationController@impersonate")->name('admin_impersonate');
+    Route::post("/admin/impersonate/stop", "AdminImpersonationController@stop")->name('admin_impersonate_stop');
+    Route::get("/admin/impersonate/suggest", "AdminImpersonationController@suggest")->name('admin_impersonate_suggest');
 
     // Route::group(['middleware' => ['cekmahasiswa', 'cekdosen', 'cekpegawai']], function () {
     // });
@@ -76,7 +76,6 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/mahasiswa/presensi-kuliah", "Mahasiswa@presensikuliah")->name('presensikuliah');
         Route::get("/mahasiswa/revisi-krs", "Mahasiswa@revisikrs")->name('mhsrevisikrs');
         Route::get("/mahasiswa/krs", "Mahasiswa@krs")->name('mhskrs');
-        Route::get("/mahasiswa/pra-krs", "Mahasiswa@prakrs")->name('mhsprakrs');
         Route::get("/mahasiswa/khs", "Mahasiswa@khs")->name('mhskhs');
         Route::get("/mahasiswa/khsfull", "Mahasiswa@khsfull")->name('mhskhsfull');
         Route::get("/mahasiswa/transkrip-nilai", "Mahasiswa@transkripnilai")->name('mhstranskripnilai');
@@ -167,9 +166,6 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/akademik/laporan/nilai-matkul", "Akademik@lap_nilai_matkul")->name('lap_nilai_matkul');
         Route::get("/akademik/laporan/detail-ipk-mhs/{id}", "Akademik@lap_detailipkmhs")->name('lap_detail_ipkmhs');
         Route::get("/akademik/laporan/herregistrasi", "Akademik@lap_herregistrasi")->name('lap_herregistrasi');
-        Route::get("/akademik/laporan/terancam-do", "Akademik@lap_terancam_do")->name('lap_terancam_do');
-        Route::get("/akademik/perkuliahan/pra-krs", "Akademik@perkuliahan_prakrs")->name('akprakrs_perkuliahan');
-        Route::get("/akademik/perkuliahan/pra-krs/export-excel", "Akademik@export_prakrs_excel")->name('akprakrs_export_excel');
         Route::get("/akademik/cetak/cetaktahunajaran", "Akademik@cetaktahunajaran")->name('cetaktahunajaran');
         Route::get("/akademik/pengajuancutimahasiswa", "Akademik@pengajuancutimahasiswa")->name('admpengajuancutimahasiswa');
 
@@ -199,6 +195,8 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/akademik/validasi-herregistrasi", "Akademik@validasi_herregistrasi")->name('akvalidasi_herregistrasi');
         Route::get("/akademik/user", "Akademik@user")->name('akuser');
         Route::get("/akademik/daftarhadirkuliah", "Akademik@daftarhadirkuliah")->name('akdaftarhadirkuliah');
+        Route::get("/akademik/perkuliahan/pra-krs", "Akademik@perkuliahan_prakrs")->name('akprakrs_perkuliahan');
+        Route::get("/akademik/perkuliahan/pra-krs/export-excel", "Akademik@export_prakrs_excel")->name('akprakrs_export_excel');
         Route::get("/akademik/daftarhadirujian", "Akademik@daftarhadirujian")->name('akdaftarhadirujian');
         Route::get("/akademik/kartuujian", "Akademik@kartuujian")->name('akkartuujian');
         Route::get("/akademik/hasilstudi", "Akademik@hasilstudi")->name('akhasilstudi');
@@ -207,8 +205,6 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/akademik/laporan/dispensasi", "Akademik@dispensasi")->name('dispensasi');
         Route::get("/akademik/calonmhsbaru/form-input-camaba/{id}", "Akademik@forminputcamaba")->name('forminputcamaba');
         Route::get("/akademik/transkipnilai", "Akademik@transkipnilai")->name('aktranskipnilai');
-        Route::get("/akademik/transkipict", "Akademik@transkipict")->name('aktranskipict');
-        Route::get("/akademik/transkipict-detail/{nim}", "Akademik@transkipictdetail")->name('aktranskipictdetail');
         Route::get("/akademik/transkipakademik", "Akademik@transkipakademik")->name('aktranskipakademik');
         Route::get("/akademik/datamenurpl", "Akademik@datamenurpl")->name('datamenurpl');
         Route::get("/akademik/datamenurplmhs", "Akademik@datamenurplmhs")->name('datamenurplmhs');
@@ -224,7 +220,6 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/akademik/gantipassword", "Akademik@gantipassword")->name('gantipassword');
         // Route::get("/akademik/cetak/cetakkartuhasilstudi/{a}/{b}/{c}", "akademik@cetakkhs")->name('cetakkhs');
         Route::get("/akademik/cetak/cetaktranskipnilai/{a}", "Akademik@cetaktranskipnilai")->name('cetaktranskipnilai');
-        Route::get("/akademik/cetak/cetaktranskipict/{a}", "Akademik@cetaktranskipict")->name('cetaktranskipict');
         Route::get("/akademik/calonmhsbaru/edit-mahasiswabaru/{id_camaba}", "Akademik@editmaba")->name('editmaba');
         Route::get("/akademik/mahasiswa/form-input-nilai/{id}/{kode_program_studi}", "Akademik@inputnilaimahasiswa")->name('inputnilaimahasiswa');
         Route::get("/akademik/krsmahasiswa", "Akademik@krsmahasiswa")->name('akkrsmahasiswa');
@@ -256,7 +251,6 @@ Route::middleware(['ceklogin'])->group(function () {
     Route::get("/akademik/cetak/laporan-nilai-matkul/{id_kelas}", "Akademik@cetak_laporan_nilai_matkul")->name('cetak_lap_nilai_matkul');
     Route::get("/akademik/cetak/laporan-nilai-matkul/{id_kelas}/pdf", "Akademik@cetak_laporan_nilai_matkul_pdf")->name('cetak_lap_nilai_matkul_pdf');
     Route::post("/akademik/cetak/laporan-nilai-matkul/batch", "Akademik@cetak_laporan_nilai_matkul_batch")->name('cetak_lap_nilai_matkul_batch');
-    Route::get("/akademik/cetak/laporan-terancam-do/pdf", "Akademik@cetak_laporan_terancam_do_pdf")->name('cetak_lap_terancam_do_pdf');
     Route::get("/akademik/cetak/jamakcetakdaftarhadirkuliah/{id_tawar}", "Akademik@jamakcetakdaftarhadirkuliah")->name('jamakcetakdaftarhadirkuliah');
     Route::get("/akademik/cetak/jamakcetakdaftarhadirujian/{id_tawar}", "Akademik@jamakcetakdaftarhadirujian")->name('jamakcetakdaftarhadirujian');
     Route::get("/akademik/cetak/jamakcetakkartuujian/{nim}/{tahun}/{semester}", "Akademik@jamakcetakkartuujian")->name('jamakcetakkartuujian');

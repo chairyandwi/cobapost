@@ -392,7 +392,14 @@ class Mmahasiswa extends Model
                     WHERE mk_lama.tahun_kurikulum = ?
                 )
             )
-            AND akd_penawaran_matakuliah.kode_program_studi=?
+            AND (
+                akd_penawaran_matakuliah.kode_program_studi=?
+                OR akd_penawaran_matakuliah.kode_program_studi IN (
+                    SELECT kode_program_studi
+                    FROM akd_program_studi
+                    WHERE LOWER(nama_program_studi) = 'universitas'
+                )
+            )
         ";
 
         $bindings = [
@@ -1664,13 +1671,8 @@ class Mmahasiswa extends Model
 
         return $select_khs2;
     }
-    public function datakuesionerdosen(Request $request)
+    public function datakuesionerdosen()
     {
-        $nim = $request->nim;
-        if (!$nim) {
-            return [];
-        }
-
         $get_data = DB::select("SELECT akd_krs.id_krs, akd_heregistrasi.nim, akd_krs.id_heregistrasi, kode_matakuliah, nama_matakuliah, akd_kuesioner_dosen.nilai AS nilai_kuesioner, akd_matakuliah.sks_matakuliah AS sks, akd_penawaran_matakuliah.smt_matakuliah AS semester, nama_kelas, 
         kode_ruang, jumlah_peserta, CONCAT_WS('', sp1.gelar_depan, sp1.nama, sp1.gelar_belakang) AS dosen1, CONCAT_WS('', sp2.gelar_depan, sp2.nama, sp2.gelar_belakang) AS dosen2
         FROM akd_heregistrasi 
@@ -1682,8 +1684,11 @@ class Mmahasiswa extends Model
         LEFT JOIN akd_matakuliah ON akd_matakuliah.id_matakuliah = akd_penawaran_matakuliah.id_matakuliah
         LEFT JOIN simpeg_pegawai sp1 ON sp1.id = akd_penawaran_matakuliah.kode_dosen
         LEFT JOIN simpeg_pegawai sp2 ON sp2.id = akd_penawaran_matakuliah.kode_dosen2
-        LEFT JOIN akd_kuesioner_dosen ON akd_kuesioner_dosen.id_penawaran_matkul = akd_penawaran_matakuliah.id_tawar
-        WHERE akd_heregistrasi.nim = ?", [$nim]);
+        LEFT JOIN akd_kuesioner_dosen ON akd_kuesioner_dosen.id_penawaran_matkul = akd_penawaran_matakuliah.id_tawar");
+
+        // Debug hasil query
+        \Log::info('Hasil Query:', $get_data);
+        dd($get_data);
         return $get_data;
     }
 

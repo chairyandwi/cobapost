@@ -22,16 +22,15 @@ use App\Http\Middleware\Cors;
 
 Route::post("/auth-login", "Auth@auth")->name('auth_login');
 Route::get("/bearerToken", "Auth@bearerToken")->name('bearerToken');
-Route::post("/logout", "Auth@logout")->name('logout');
+Route::get("/logout", "Auth@logout")->name('logout');
 Route::get("/check-session", "Mahasiswa@check_session")->name('check_session');
-Route::get("/auth-suggest-user", "Auth@suggestUser")->name('auth_suggest_user');
 
 Route::get('/akademik/template-input-nilai-uts', 'Akademik@templatenilai_uts_export')->name('templatenilai_uts_export');
 Route::get('/akademik/template-input-nilai-uas', 'Akademik@templatenilai_uas_export')->name('templatenilai_uas_export');
-Route::get('/akademik/template-input-nilai-tugas', 'Akademik@templatenilai_tugas_export')->name('templatenilai_tugas_export');
 Route::post('/akademik/import-nilai-uts', 'Akademik@import_nilai_uts')->name('import_nilai_uts');
 Route::post('/akademik/import-nilai-uas', 'Akademik@import_nilai_uas')->name('import_nilai_uas');
-Route::post('/akademik/import-nilai-tugas', 'Akademik@import_nilai_tugas')->name('import_nilai_tugas');
+Route::get("/akademik/soal-ujian/{filename}", "Akademik@downloadSoalUjian")->name('admdownloadsoalujian');
+Route::get("/akademik/berkas-mbkm/{filename}", "Akademik@downloadberkasmbkm")->name('admdownloadberkasmbkm');
 
 Route::get('/akademik/template-presensi', 'Akademik@templatepresensiexport')->name('templatepresensiexport');
 Route::get("/akademik/download-bantuan", "Akademik@download_bantuan")->name('dsndownload_bantuan');
@@ -40,9 +39,6 @@ Route::get("/mahasiswa/download-bantuan-mhs", "Akademik@download_bantuan_mhs")->
 // Route::get("/akademik/gentempkelas", "Akademik@gentempkelas")->name('gentempkelas');
 Route::get("/akademik/gentempkelaskkn", "Akademik@gentempkelaskkn")->name('gentempkelaskkn');
 Route::middleware(['jwtverifie'])->group(function () {
-    Route::get("/akademik/soal-ujian/{filename}", "Akademik@downloadSoalUjian")->name('admdownloadsoalujian');
-    Route::get("/akademik/berkas-mbkm/{filename}", "Akademik@downloadberkasmbkm")->name('admdownloadberkasmbkm');
-    Route::post("/auth-impersonate", "Auth@impersonate")->name('auth_impersonate');
 
     Route::get("/mahasiswa/filter-khs", "Mahasiswa@filter_khs")->name('filter_khs');
     Route::get("/mahasiswa/filter-khs2", "Mahasiswa@filter_khs2")->name('filter_khs2');
@@ -58,10 +54,6 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::get("/mahasiswa/-hapus-revisi-krs", "Mahasiswa@hapus_revisikrs")->name('mhshapus_revisikrs');
     Route::get("/mahasiswa/ambil-krs", "Mahasiswa@ambilkrs")->name('mhsambilkrs');
     Route::post("/mahasiswa/simpan-krs", "Mahasiswa@simpan_krs")->name('simpan_krs');
-    Route::get("/mahasiswa/pra-krs/penawaran", "PraKrs\\MahasiswaPraKrs@penawaran")->name('mhsprakrs_penawaran');
-    Route::get("/mahasiswa/pra-krs/list", "PraKrs\\MahasiswaPraKrs@list")->name('mhsprakrs_list');
-    Route::post("/mahasiswa/pra-krs/simpan", "PraKrs\\MahasiswaPraKrs@simpan")->name('mhsprakrs_simpan');
-    Route::get("/mahasiswa/pra-krs/hapus", "PraKrs\\MahasiswaPraKrs@hapus")->name('mhsprakrs_hapus');
     Route::get("/mahasiswa/data-khs", "Mahasiswa@datakhs")->name('mhsdatakhs');
     Route::get("/mahasiswa/transkrip-nilai", "Mahasiswa@transkripnilai")->name('mhstranskripnilai');
     Route::get("/mahasiswa/list-RPL", "Mahasiswa@list_rpl_mahasiswa")->name('mhslist_rpl_mahasiswa');
@@ -132,6 +124,10 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::get("/mahasiswa/datakuesionerdosen", "Mahasiswa@datakuesionerdosen")->name('datakuesionerdosen');
     Route::get("/mahasiswa/hasilkuesioneruniv", "Mahasiswa@hasilkuesioneruniv")->name('hasilkuesioneruniv');
     Route::get("/mahasiswa/tampil-tahunakademik", "Mahasiswa@tampiltahunakademik")->name('tampil_tahun_akademik');
+    Route::get("/mahasiswa/pra-krs/penawaran", "PraKrs\\MahasiswaPraKrs@penawaran")->name('mhs_pra_krs_penawaran');
+    Route::get("/mahasiswa/pra-krs/list", "PraKrs\\MahasiswaPraKrs@list")->name('mhs_pra_krs_list');
+    Route::post("/mahasiswa/pra-krs/simpan", "PraKrs\\MahasiswaPraKrs@simpan")->name('mhs_pra_krs_simpan');
+    Route::post("/mahasiswa/pra-krs/hapus", "PraKrs\\MahasiswaPraKrs@hapus")->name('mhs_pra_krs_hapus');
     Route::get("/mahasiswa/list-pertanyaankuesioneruniv", "Mahasiswa@listpertanyaankuesioneruniv")->name('listpertanyaankuesioneruniv');
     Route::post("/mahasiswa/simpan-kuesioneruniv", "Mahasiswa@simpankuesioneruniv")->name('simpankuesioneruniv');
     Route::get("/mahasiswa/list-pertanyaankuesionerdosen", "Mahasiswa@listpertanyaankuesionerdosen")->name('listpertanyaankuesionerdosen');
@@ -201,8 +197,6 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::get("/akademik/modal-sks-ambil", "Akademik@modal_sks_ambil")->name('dsnmodal_sks_ambil');
 
     Route::get("/akademik/cek-transkrip-krs", "Akademik@cek_transkrip_krs")->name('dsncek_transkrip_krs');
-    Route::get("/akademik/pra-krs/rekap", "PraKrs\\AkademikPraKrs@rekap")->name('akprakrs_rekap');
-    Route::get("/akademik/pra-krs/detail", "PraKrs\\AkademikPraKrs@detail")->name('akprakrs_detail');
     Route::post("/akademik/cetak-khs", "Akademik@cetakkhs")->name('cetakkhs');
     Route::post("/akademik/cetak-krs", "Akademik@cetakkrs")->name('cetakkrs');
     Route::post("/akademik/get-mhs", "Akademik@getmhs_cetak")->name('getmhs_cetak');
@@ -227,6 +221,8 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::post("/akademik/autopertemuan-presensi-mhs", "Akademik@auto_pertemuan_presensi")->name('auto_pertemuan_presensi');
     Route::post("/akademik/simpan-ba", "Akademik@simpan_ba")->name('dsnsimpan_ba');
     Route::get("/akademik/makulpenawaran-ba", "Akademik@data_makul_ba")->name('data_makul_ba');
+    Route::get("/akademik/pra-krs/rekap", "PraKrs\\AkademikPraKrs@rekap")->name('ak_pra_krs_rekap');
+    Route::get("/akademik/pra-krs/detail", "PraKrs\\AkademikPraKrs@detail")->name('ak_pra_krs_detail');
     Route::get("/akademik/makulpenawaran-ba-ujian-akd", "Akademik@data_makul_ba_ujian_akd")->name('data_makul_ba_ujian_akd');
     Route::get("/akademik/rekap-ba", "Akademik@rekap_ba")->name('rekap_ba');
     Route::post("/akademik/ubah-ba", "Akademik@ubah_ba")->name('dsnubah_ba');
@@ -336,9 +332,8 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::get("/akademik/edittampilpimpinan", "Akademik@edittampilpimpinan")->name('akedittampilpimpinan');
     Route::get("/akademik/edit-select-rps-matakuliah", "Akademik@edit_select_rps_matakuliah")->name('akedit_select_rps_matakuliah');
     Route::get("/akademik/tampiljenjang", "Akademik@tampiljenjang")->name('aktampiljenjang');
-Route::get("/akademik/tampiltahunangkatan", "Akademik@tampil_tahunajaran")->name('aktampiltahunangkatan');
-Route::get("/akademik/tampiltahunangkatanmaba", "Akademik@tampil_tahunajaranmaba")->name('aktampiltahunangkatanmaba');
-Route::get("/akademik/tampiltahunangkatan-all", "Akademik@tampil_tahunajaran_all")->name('aktampiltahunangkatan_all');
+    Route::get("/akademik/tampiltahunangkatan", "Akademik@tampil_tahunajaran")->name('aktampiltahunangkatan');
+    Route::get("/akademik/tampiltahunangkatanmaba", "Akademik@tampil_tahunajaranmaba")->name('aktampiltahunangkatanmaba');
     Route::post("/akademik/simpan-fakultas", "Akademik@simpan_fakultas")->name('simpan_fakultas');
     Route::post("/akademik/edit-fakultas", "Akademik@edit_fakultas")->name('edit_fakultas');
     Route::get("/akademik/hapus-fakultas", "Akademik@hapus_fakultas")->name('hapus_fakultas');
@@ -463,16 +458,10 @@ Route::get("/akademik/tampiltahunangkatan-all", "Akademik@tampil_tahunajaran_all
     // Dispensasi
     Route::get("/akademik/dispensasi", "Akademik@dispensasi")->name('akdispensasi');
     Route::get("/akademik/lap_ipk_Mahasiswa_detail", "Akademik@lap_ipk_Mahasiswa_detail")->name('aklap_ipk_Mahasiswa_detail');
-    Route::get("/akademik/laporan-terancam-do", "Akademik@laporan_terancam_do")->name('aklap_terancam_do');
     Route::get("/akademik/forminputcamaba", "Akademik@forminputcamaba")->name('akforminputcamaba');
     // Route::get("/akademik/tampildispensasi", "Akademik@tampildispensasi")->name('aktampildispensasi');
     // Transkip Nilai
     Route::get("/akademik/transkipnilai", "Akademik@transkipnilai")->name('aktranskipnilai');
-    // Transkip ICT
-    Route::get("/akademik/transkipict", "Akademik@transkipict")->name('aktranskipict');
-Route::get("/akademik/transkipict-detail", "Akademik@transkipict_detail")->name('aktranskipict_detail');
-Route::get("/akademik/transkipict-preview", "Akademik@transkipict_preview")->name('aktranskipict_preview');
-Route::get("/akademik/khs-all", "Akademik@khs_all")->name('akkhs_all');
     // Transkip Akademik
     Route::get("/akademik/transkipakademik", "Akademik@transkipakademik")->name('aktranskipakademik');
 
@@ -541,7 +530,6 @@ Route::get("/akademik/khs-all", "Akademik@khs_all")->name('akkhs_all');
     // Cetak Transkip Nilai
     Route::post("/akademik/cetak-transkipnilai1", "Akademik@cetaktranskipnilai1")->name('cetaktranskipnilai1');
     Route::post("/akademik/cetaktranskipnilaikurikulum", "Akademik@cetaktranskipnilaikurikulum")->name('cetaktranskipnilaikurikulum');
-    Route::post("/akademik/cetaktranskipictkurikulum", "Akademik@cetaktranskipictkurikulum")->name('cetaktranskipictkurikulum');
     Route::post("/akademik/get-transkipnilai", "Akademik@gettranskipnilai_cetak")->name('gettranskipnilai_cetak');
     Route::get("/akademik/tampilno_transkip", "Akademik@tampilno_transkip")->name('aktampilno_transkip');
     // Route::get("/akademik/select-tahun", "Akademik@select_tahun")->name('select_tahun');

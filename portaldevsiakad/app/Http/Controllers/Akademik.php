@@ -460,16 +460,6 @@ class Akademik extends Controller
         return view('Akademik/laporan/herregistrasi', compact('title', 'parent_breadcrumb', 'child_breadcrumb'));
     }
 
-    public function lap_terancam_do()
-    {
-        $session_tahun = (Session::has('session_tahun')) ? Session::get('session_tahun') : '';
-        $session_semester = (Session::has('session_semester')) ? Session::get('session_semester') : '';
-        $title = "Laporan Terancam DO";
-        $parent_breadcrumb = "Laporan";
-        $child_breadcrumb = "Terancam DO";
-        return view('Akademik/laporan/terancam_do', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'session_tahun', 'session_semester'));
-    }
-
     public function perkuliahan_prakrs()
     {
         $session_tahun = (Session::has('session_tahun')) ? Session::get('session_tahun') : '';
@@ -514,39 +504,45 @@ class Akademik extends Controller
 
         $rekap = $rekapResponse->json();
         if (!is_array($rekap)) {
-            abort(500, 'Format data rekap tidak valid.');
+            abort(500, 'Format data rekap PRA KRS tidak valid.');
         }
 
         $prodiResponse = Http::withHeaders($headers)->get(config('setting.second_url') . 'akademik/tampilprogramstudi');
         $fakultasResponse = Http::withHeaders($headers)->get(config('setting.second_url') . 'akademik/tampilfakultas');
-        $tahunResponse = Http::withHeaders($headers)->get(config('setting.second_url') . 'akademik/tampil-tahunajaran');
+        $taResponse = Http::withHeaders($headers)->get(config('setting.second_url') . 'akademik/tampil-tahunajaran');
 
-        $prodiList = $prodiResponse->ok() && is_array($prodiResponse->json()) ? $prodiResponse->json() : [];
-        $fakultasList = $fakultasResponse->ok() && is_array($fakultasResponse->json()) ? $fakultasResponse->json() : [];
-        $tahunList = $tahunResponse->ok() && is_array($tahunResponse->json()) ? $tahunResponse->json() : [];
+        $prodiList = $prodiResponse->ok() ? $prodiResponse->json() : [];
+        $fakultasList = $fakultasResponse->ok() ? $fakultasResponse->json() : [];
+        $taList = $taResponse->ok() ? $taResponse->json() : [];
 
         $prodiMap = [];
         $prodiFakultasMap = [];
-        foreach ($prodiList as $item) {
-            $prodiMap[$item['kode_program_studi']] = $item['nama_program_studi'] ?? $item['kode_program_studi'];
-            $prodiFakultasMap[$item['kode_program_studi']] = $item['kode_fakultas'] ?? '';
+        foreach ($prodiList as $row) {
+            $kode = data_get($row, 'kode_program_studi');
+            if ($kode !== null) {
+                $prodiMap[$kode] = data_get($row, 'nama_program_studi', $kode);
+                $prodiFakultasMap[$kode] = data_get($row, 'kode_fakultas', '');
+            }
         }
 
         $fakultasMap = [];
-        foreach ($fakultasList as $item) {
-            $fakultasMap[$item['kode_fakultas']] = $item['nama_fakultas'] ?? '';
+        foreach ($fakultasList as $row) {
+            $kode = data_get($row, 'kode_fakultas');
+            if ($kode !== null) {
+                $fakultasMap[$kode] = data_get($row, 'nama_fakultas', $kode);
+            }
         }
 
-        $tahunAkademik = $request->tahun;
-        foreach ($tahunList as $row) {
-            if (($row['tahun'] ?? null) == $request->tahun) {
-                $tahunAkademik = $row['tahun_akademik'] ?? $tahunAkademik;
+        $tahunLabel = $request->tahun;
+        foreach ($taList as $ta) {
+            if ((string) data_get($ta, 'tahun') === (string) $request->tahun) {
+                $tahunLabel = data_get($ta, 'tahun_akademik', data_get($ta, 'tahun_ajaran', $tahunLabel));
                 break;
             }
         }
 
-        $semesterText = ($request->semester == '1') ? 'Semester Ganjil' : 'Semester Genap';
-        $semesterLabel = $semesterText . ' ' . $tahunAkademik;
+        $semesterText = ((string) $request->semester === '1') ? 'Semester Ganjil' : 'Semester Genap';
+        $semesterLabel = trim($semesterText . ' ' . $tahunLabel);
 
         $kodeProdi = $request->kode_prodi;
         $prodiLabel = $prodiMap[$kodeProdi] ?? $kodeProdi;
@@ -555,17 +551,16 @@ class Akademik extends Controller
 
         $rows = [];
         $no = 1;
-        foreach ($rekap as $item) {
-            $prodiNama = $prodiMap[$item['kode_program_studi'] ?? ''] ?? ($item['kode_program_studi'] ?? '');
+        foreach ($rekap as $row) {
             $rows[] = [
                 $no++,
-                $item['kode_matakuliah'] ?? '',
-                $item['nama_matakuliah'] ?? '',
-                $item['nama_kelas'] ?? '-',
-                $prodiNama,
-                $item['smt_matakuliah'] ?? '',
-                $item['sks_matakuliah'] ?? '',
-                $item['jumlah_minat'] ?? 0,
+                data_get($row, 'kode_matakuliah', ''),
+                data_get($row, 'nama_matakuliah', ''),
+                data_get($row, 'nama_kelas', '-'),
+                $prodiLabel,
+                data_get($row, 'smt_matakuliah', ''),
+                data_get($row, 'sks_matakuliah', ''),
+                data_get($row, 'jumlah_minat', 0),
             ];
         }
 
@@ -775,42 +770,6 @@ class Akademik extends Controller
         return view('Akademik/printout/transkipnilai', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'session_tahun', 'session_semester', 'session_nama_tahunakademik'));
     }
 
-    public function transkipict()
-    {
-
-        if (Session::has('session_tahun')) {
-            $session_tahun = Session::get('session_tahun');
-        } else {
-            $session_tahun = '';
-        }
-        if (Session::has('session_semester')) {
-            $session_semester = Session::get('session_semester');
-        } else {
-            $session_semester = '';
-        }
-        if (Session::has('session_nama_tahunakademik')) {
-            $session_nama_tahunakademik = Session::get('session_nama_tahunakademik');
-        } else {
-            $session_nama_tahunakademik = '';
-        }
-        $session_kode_fakultas = (Session::has('kode_fakultas')) ? Session::get('kode_fakultas') : '';
-
-
-        $title = "Daftar Hadir Kuliah";
-        $parent_breadcrumb = "Perkuliahan";
-        $child_breadcrumb = "Daftar Hadir Kuliah";
-
-        $title = "Akademik SIAKAD UP45";
-        return view('Akademik/printout/transkipict', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'session_tahun', 'session_semester', 'session_nama_tahunakademik'));
-    }
-    public function transkipictdetail($nim)
-    {
-        $title = "Detail Transkip ICT";
-        $parent_breadcrumb = "Ijazah/Transkrip";
-        $child_breadcrumb = "Detail Transkip ICT";
-        return view('Akademik/printout/transkipict_detail', compact('title', 'parent_breadcrumb', 'child_breadcrumb', 'nim'));
-    }
-
     public function transkipakademik()
     {
 
@@ -871,13 +830,6 @@ class Akademik extends Controller
 
         $title = "Cetak Transkip Akademik";
         return view('Akademik/cetak/cetaktranskipakademik', compact('title', 'nim'));
-    }
-    public function cetaktranskipict($a)
-    {
-        $nim = $a;
-
-        $title = "Cetak Transkip ICT";
-        return view('Akademik/cetak/cetaktranskipict', compact('title', 'nim'));
     }
     public function cetaktranskipakademikinggris($a)
     {
@@ -1087,55 +1039,6 @@ class Akademik extends Controller
         }
 
         return [$info, $data, $error];
-    }
-
-    public function cetak_laporan_terancam_do_pdf(Request $request)
-    {
-        $tahun = $request->query('tahun');
-        $semester = $request->query('semester');
-        $title = "Laporan Terancam DO";
-        [$data, $error] = $this->fetchLaporanTerancamDo($tahun, $semester);
-        $tanggal_cetak = date('Y-m-d');
-        $periode_label = ($tahun && $semester) ? $tahun . ' / ' . $semester : '-';
-
-        $pdf = Pdf::loadView('Akademik/cetak/cetaklaporanterancamdo', compact('title', 'data', 'tanggal_cetak', 'periode_label', 'error'))
-            ->setPaper('A4', 'landscape');
-
-        return $pdf->stream('Laporan_Terancam_DO.pdf');
-    }
-
-
-    private function fetchLaporanTerancamDo($tahun, $semester)
-    {
-        $token = Session::get('token');
-        $username = Session::get('username');
-        $data = [];
-        $error = null;
-
-        if (!$token || !$username) {
-            return [$data, 'Token login tidak ditemukan. Silakan login ulang.'];
-        }
-
-        $headers = [
-            "Authorization" => "Bearer " . $token,
-            "username" => $username
-        ];
-
-        $resp = Http::withHeaders($headers)->get(config('setting.second_url') . "akademik/laporan-terancam-do", [
-            'tahun' => $tahun,
-            'semester' => $semester
-        ]);
-
-        if ($resp->ok()) {
-            $payload = $resp->json();
-            if (is_array($payload)) {
-                $data = $payload;
-            }
-        } else {
-            $error = 'Gagal mengambil data laporan.';
-        }
-
-        return [$data, $error];
     }
 
     private function parseBatchIds($raw)
@@ -1733,8 +1636,8 @@ class Akademik extends Controller
             abort(404, 'File tidak ditemukan.');
         }
 
-        $tipe = Session::get('tipe');
-        if (!in_array($tipe, ['Pegawai', 'Dosen'], true)) {
+        // Opsional: Batasi hak akses user tertentu (misalnya hanya dosen/panitia)
+        if (!auth()->user()->hasRole(['dosen', 'admin'])) {
             abort(403, 'Anda tidak punya akses.');
         }
 
@@ -1742,7 +1645,7 @@ class Akademik extends Controller
         $customName = 'Soal_Ujian_' . Str::slug(pathinfo($filename, PATHINFO_FILENAME)) . '.' . pathinfo($filename, PATHINFO_EXTENSION);
 
         // Logging (opsional)
-        Log::info('File soal diunduh oleh ' . Session::get('username') . ': ' . $filename);
+        Log::info('File soal diunduh oleh ' . auth()->user()->name . ': ' . $filename);
 
         // Kembalikan respons download
         return Storage::download($filePath, $customName);
@@ -1755,8 +1658,8 @@ class Akademik extends Controller
             abort(404, 'File tidak ditemukan.');
         }
 
-        $tipe = Session::get('tipe');
-        if (!in_array($tipe, ['Pegawai', 'Dosen'], true)) {
+        // Opsional: Batasi hak akses user tertentu (misalnya hanya dosen/panitia)
+        if (!auth()->user()->hasRole(['dosen', 'admin'])) {
             abort(403, 'Anda tidak punya akses.');
         }
 
@@ -1764,7 +1667,7 @@ class Akademik extends Controller
         $customName = 'Berkas_MBKM_' . Str::slug(pathinfo($filename, PATHINFO_FILENAME)) . '.' . pathinfo($filename, PATHINFO_EXTENSION);
 
         // Logging (opsional)
-        Log::info('File soal diunduh oleh ' . Session::get('username') . ': ' . $filename);
+        Log::info('File soal diunduh oleh ' . auth()->user()->name . ': ' . $filename);
 
         // Kembalikan respons download
         return Storage::download($filePath, $customName);

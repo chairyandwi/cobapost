@@ -215,32 +215,6 @@ class Mahasiswa extends Controller
         // $child_breadcrumb = "Matakuliah Prasyarat";
         return view('Mahasiswa/krs/revisikrs', compact('title', 'parent_breadcrumb', 'session_tahun', 'session_semester', 'session_nama_tahunakademik', 'session_nim', 'session_kode_prodi'));
     }
-    public function prakrs(Request $request)
-    {
-
-        if (Session::has('session_tahun')) {
-            $session_tahun = Session::get('session_tahun');
-        } else {
-            $session_tahun = '';
-        }
-        if (Session::has('session_semester')) {
-            $session_semester = Session::get('session_semester');
-        } else {
-            $session_semester = '';
-        }
-        if (Session::has('session_nama_tahunakademik')) {
-            $session_nama_tahunakademik = Session::get('session_nama_tahunakademik');
-        } else {
-            $session_nama_tahunakademik = '';
-        }
-
-        $session_nim = (Session::has('username')) ? Session::get('username') : '';
-        $session_kode_prodi = (Session::has('kode_program_studi')) ? Session::get('kode_program_studi') : '';
-
-        $title = "PRA KRS";
-        $parent_breadcrumb = "PRA KRS";
-        return view('Mahasiswa/krs/prakrs', compact('title', 'parent_breadcrumb', 'session_tahun', 'session_semester', 'session_nama_tahunakademik', 'session_nim', 'session_kode_prodi'));
-    }
 
     public function transkripnilai(Request $request)
     {

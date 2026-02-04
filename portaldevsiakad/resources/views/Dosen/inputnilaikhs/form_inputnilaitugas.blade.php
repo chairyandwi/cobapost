@@ -37,25 +37,6 @@
                     </div>
 
                     <div class="box-body">
-                        <div class="row no-print">
-                            <div class="col-md-12 col-12">
-                                <div class="box box-inverse box-primary">
-                                    <div class="box-header with-border">
-                                        <a href="javascript:void(0)" type="button" class="btn btn-sm btn-success"
-                                            id="tutupimport" data-toggle="modal" data-target="#modal_import"><i
-                                                class="ti-import"></i> Import
-                                        </a>
-                                        <div class="box-tools pull-right">
-                                            <h4 class="box-title"><strong>Informasi Penting !</strong></h4>
-                                        </div>
-                                    </div>
-
-                                    <div class="box-body">
-                                        <p><b>Tombol Import</b> ini digunakan untuk Import Nilai by Excel, untuk <b>Format Nilai WAJIB</b> sama dengan Template yang tersedia. Untuk Download, berikut caranya: <br>1. Klik Tombol <b>*Import</b><br>2. Pada tampilan terdapat Template.xlxs, silahkan Download dengan klik <i><b>Click here to download</b></i>. <br>3. Atau bisa langsung Klik <a href="javascript:void(0)" id="export_template_nilai" class="text-white"><u><b>Download Template.xlxs disini</u></b></a>. <br>4. Format Excel yang tidak menggunakan Format Template, maka tidak akan diterima.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                         <div class="table-responsive">
                             <input class="form-control" type="hidden" name="tahun" id="tahun"
                                 value="{{ $session_tahun }}">
@@ -95,56 +76,8 @@
                             <i class="ti-save-alt"></i> Simpan
                         </button>
                     </div>
-                    <div class="modal-footer text-right">
-                        <span class="text-danger">* tombol simpan ini digunakan untuk menyimpan nilai via sistem bukan
-                            import </span>
-                    </div>
                 </div>
             </form>
-
-            <div class="modal fade" id="modal_import">
-                <form id="form_import_nilai" method="POST">
-                    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
-
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h4 class="modal-title">Bulk insert Nilai</h4>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span></button>
-                            </div>
-
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <strong style="color: maroon;"><i class="fa fa-file-excel-o"></i> Template.xlxs</strong>
-                                    <p class="text-muted" style="font-size: 15px">
-                                        <a href="javascript:void(0)" id="export_template_nilai"><u>Click here to
-                                                download</u></a>
-                                    </p>
-                                </div>
-                                <div class="form-group">
-                                    <div class="input-group">
-                                        <input type="file" class="form-control" name="fileimport"
-                                            id="inputGroupFile04" aria-describedby="inputGroupFileAddon04"
-                                            aria-label="Upload">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <button class="btn btn-primary btn-sm" type="submit" id="btimport"><i
-                                            class="fa fa-upload"></i> Upload</button>
-                                </div>
-                            </div>
-                            <div class="modal-footer text-right">
-                                <a type="button" class="btn btn-rounded btn-warning btn-outline mr-1"
-                                    data-dismiss="modal">
-                                    <i class="fa fa-times"></i> Close
-                                </a>
-                            </div>
-                        </div>
-                        <!-- /.modal-content -->
-                    </div>
-                </form>
-                <!-- /.modal-dialog -->
-            </div>
         </section>
     </div>
 @endsection
@@ -245,68 +178,6 @@
                     }
                 })
             });
-
-            $("#export_template_nilai").on('click', function() {
-
-                var query = {
-                    id_kelas: id_kelas
-                }
-
-                var url = "{{ config('setting.second_url') }}akademik/template-input-nilai-tugas?" + $.param(
-                    query)
-
-                window.location = url;
-
-            });
-
-            function startSpinner() {
-                $("#btimport").prop("disabled", true);
-                $("#btimport").html(
-                    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Loading...'
-                );
-            }
-
-            function stopSpinner() {
-                $("#btimport").prop("disabled", false);
-                $("#btimport").html('<i class="fa fa-upload"></i> Upload');
-            }
-
-            $("#form_import_nilai").on('submit', function(e) {
-                e.preventDefault();
-                $.ajax({
-                    url: "{{ config('setting.second_url') }}akademik/import-nilai-tugas",
-                    method: "POST",
-                    headers: {
-                        "Authorization": 'Bearer ' + token,
-                        "username": userlogin
-                    },
-                    data: new FormData(this),
-                    processData: false,
-                    contentType: false,
-                    cache: false,
-                    beforeSend: function() {
-                        startSpinner();
-                    },
-                    success: function(data) {
-                        if (data.error) {
-                            $('#modal_import').modal('hide');
-                            showToastr('error', 'Error!', data.error);
-                            table.ajax.reload();
-                            stopSpinner();
-                        } else if (data.success) {
-                            $('#modal_import').modal('hide');
-                            showToastr('success', 'Success!', data.success);
-                            table.ajax.reload();
-                            stopSpinner();
-                        }
-                        console.log(data);
-                    },
-                    error: function(xhr, status, error) {
-                        stopSpinner();
-                        showToastr('error', 'Error!', xhr.responseText);
-                    }
-                })
-            })
         });
     </script>
 @endsection

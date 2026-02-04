@@ -797,8 +797,6 @@ class Makademik extends Model
     public function list_mhs_inputnilai(Request $request)
     {
         $idKelas = $request->id_kelas;
-        $isKelas = DB::table('akd_kelas_kuliah')->where('id_kelas', $idKelas)->exists();
-        $where = $isKelas ? 'a.id_kelas = ?' : 'd.id_tawar = ?';
         $columns = $this->getAkdDetailKrsColumns();
         $nilaiTugas = $this->pickDetailKrsColumn($columns, ['nilai_tugas', 'nilai_tugas_angka', 'nilai_tgs'], 'nilai_tugas');
         $nilaiUts = $this->pickDetailKrsColumn($columns, ['nilai_uts', 'nilai_uts_angka', 'nilai_uts1'], 'nilai_uts');
@@ -818,8 +816,8 @@ class Makademik extends Model
         JOIN akd_kelas_kuliah d ON a.id_kelas = d.id_kelas
         JOIN akd_penawaran_matakuliah f ON f.id_tawar = d.id_tawar
         JOIN akd_matakuliah g ON g.id_matakuliah = f.id_matakuliah
-        WHERE {$where}
-        ORDER BY hr.nim", [$idKelas]);
+        WHERE a.id_kelas='" . $idKelas . "' OR d.id_tawar='" . $idKelas . "'
+        ORDER BY hr.nim");
 
         return $daftar_mahasiswa;
     }
@@ -1175,10 +1173,16 @@ class Makademik extends Model
     public function select_mhs_peserta(Request $request)
     {
         $search = $request->search ?? '';
+        $isUniversitas = DB::table('akd_program_studi')
+            ->where('kode_program_studi', $request->kode_prodi)
+            ->whereRaw("LOWER(nama_program_studi) = 'universitas'")
+            ->exists();
 
         $select_mhs_peserta = DB::table('akd_mahasiswa')
             ->select('nim', 'nama_mahasiswa')
-            ->where('kode_program_studi', $request->kode_prodi)
+            ->when(!$isUniversitas, function ($query) use ($request) {
+                $query->where('kode_program_studi', $request->kode_prodi);
+            })
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('nim', 'like', "%$search%")
@@ -2622,13 +2626,20 @@ class Makademik extends Model
     // Mata Kuliah
     public function matakuliah(Request $request)
     {
-        $matakuliah = DB::select("SELECT *,a.kode_program_studi AS kode_prodi FROM akd_matakuliah a JOIN akd_program_studi b ON a.kode_program_studi=b.kode_program_studi LEFT JOIN akd_predikat_nilai_huruf c ON a.bobot_nilai=c.mutu WHERE b.nama_program_studi LIKE '%" . $request->nama_program_studi . "%' ORDER BY a.id_matakuliah DESC");
+        $matakuliah = DB::select("SELECT *,a.kode_program_studi AS kode_prodi, p.nama_program_studi AS nama_program_studi_penyelenggara
+        FROM akd_matakuliah a
+        JOIN akd_program_studi b ON a.kode_program_studi=b.kode_program_studi
+        LEFT JOIN akd_program_studi p ON a.kode_program_studi_penyelenggara=p.kode_program_studi
+        LEFT JOIN akd_predikat_nilai_huruf c ON a.bobot_nilai=c.mutu
+        WHERE b.nama_program_studi LIKE '%" . $request->nama_program_studi . "%'
+        ORDER BY a.id_matakuliah DESC");
         return $matakuliah;
     }
 
     public function simpan_matakuliah(Request $request)
     {
         if (count($request->kode_matakuliah) > 0) {
+            $penyelenggara = $request->kode_program_studi_penyelenggara;
             foreach ($request->kode_matakuliah as $item => $v) {
                 $simpanmatakuliah = DB::table('akd_matakuliah')->insert([
                     'tahun_kurikulum'  =>  $request->tahun_kurikulum[$item] ?? null,
@@ -2641,6 +2652,7 @@ class Makademik extends Model
                     'bobot_nilai'  =>  $request->bobot_nilai[$item] ?? null,
                     'kode_sifat_matakuliah'  =>  $request->kode_sifat_matakuliah[$item] ?? null,
                     'kode_program_studi'  =>  $request->kode_prodi,
+                    'kode_program_studi_penyelenggara'  =>  is_array($penyelenggara) ? ($penyelenggara[$item] ?? null) : null,
                     'kode_fakultas'  =>  $request->kode_fakultas
                 ]);
             }
@@ -2664,6 +2676,7 @@ class Makademik extends Model
                 'kode_sifat_matakuliah'  =>  $request->esifatmatakuliah,
                 'kode_matakuliah'  =>  $request->ekode_matakuliah,
                 'kode_program_studi'  =>  $request->ekode_program_studi,
+                'kode_program_studi_penyelenggara'  =>  $request->ekode_program_studi_penyelenggara,
                 'kode_fakultas'  =>  $request->ekode_fakultas,
                 'name_updated'  =>  $request->ename_created
             ]);
@@ -2685,11 +2698,6 @@ class Makademik extends Model
     public function tampiltahunangkatan()
     {
         $tampiltahunangkatan = DB::select("SELECT tahun_angkatan FROM akd_mahasiswa WHERE lulus='0' group by tahun_angkatan order by tahun_angkatan desc");
-        return $tampiltahunangkatan;
-    }
-    public function tampiltahunangkatan_all()
-    {
-        $tampiltahunangkatan = DB::select("SELECT tahun_angkatan FROM akd_mahasiswa WHERE tahun_angkatan IS NOT NULL AND tahun_angkatan <> '' AND tahun_angkatan <> '0000' GROUP BY tahun_angkatan ORDER BY tahun_angkatan desc");
         return $tampiltahunangkatan;
     }
     public function tampiltahunangkatanmaba()
@@ -3283,10 +3291,10 @@ ORDER BY status_urutan ASC, a.tahun_angkatan DESC;
             'kode_fakultas' => $request->nama_fakultas,
             'kode_group'    => $request->kode_group,
             'input_date'    => now(),
-            'last_update'   => now(),
             'created_at'    => now(),
             'jabatan'       => $jabatan,
-            'aktif'       => 1
+            'name_created' => $sessionNama,
+            'aktif'       => '1'
         ]);
 
         return $simpanuser;
@@ -3311,8 +3319,8 @@ ORDER BY status_urutan ASC, a.tahun_angkatan DESC;
                 'kode_fakultas'  =>  $request->efakultas,
                 'jabatan'       => $jabatan,
                 'aktif'       => $request->eaktif,
-                'last_update'       => now(),
-                'updated_at'       => now()
+                'updated_at'       => now(),
+                'name_updated' => $request->name_updated
             ]);
         return $edituser;
     }
@@ -3660,184 +3668,6 @@ ORDER BY status_urutan ASC, a.tahun_angkatan DESC;
         ]);
     }
 
-    public function laporan_terancam_do(Request $request)
-    {
-        $tahun = $request->tahun;
-        $semester = $request->semester;
-
-        if (!$tahun || !$semester) {
-            return [];
-        }
-
-        // Periode akademik: Ganjil (semester 1) Juli-Des, Genap (semester 2) Jan-Jun
-        $periodeStart = ((int) $semester === 1)
-            ? $tahun . '-07-01'
-            : $tahun . '-01-01';
-        $periodeEnd = ((int) $semester === 1)
-            ? $tahun . '-12-31'
-            : $tahun . '-06-30';
-
-        $sql = "
-            SELECT
-                m.nim,
-                m.nama_mahasiswa,
-                ps.nama_program_studi,
-                m.tahun_angkatan,
-                CONCAT_WS(' ', dp.gelar_depan, dp.nama, dp.gelar_belakang) AS dosen_pembimbing_akademik,
-                COALESCE(
-                    c.tanggal_diterima,
-                    c.tanggal_pendaftaran,
-                    m.tgl_registrasi,
-                    STR_TO_DATE(CONCAT(
-                        CASE
-                            WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
-                            WHEN LENGTH(m.tahun_angkatan) = 2 THEN
-                                CASE
-                                    WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
-                                    ELSE CONCAT('20', m.tahun_angkatan)
-                                END
-                            WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
-                            ELSE LEFT(m.tahun_angkatan, 4)
-                        END, '-07-01'
-                    ), '%Y-%m-%d')
-                ) AS tanggal_diterima,
-                IFNULL(cuti.cuti_semester, 0) AS total_cuti_semester,
-                m.lulus,
-                CASE
-                    WHEN m.lulus = '0' THEN 'Aktif'
-                    WHEN m.lulus = '2' THEN 'Mengundurkan Diri'
-                    ELSE 'Tidak Aktif'
-                END AS status_mahasiswa,
-                DATE_ADD(
-                    COALESCE(
-                        c.tanggal_diterima,
-                        c.tanggal_pendaftaran,
-                        m.tgl_registrasi,
-                        STR_TO_DATE(CONCAT(
-                            CASE
-                                WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
-                                WHEN LENGTH(m.tahun_angkatan) = 2 THEN
-                                    CASE
-                                        WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
-                                        ELSE CONCAT('20', m.tahun_angkatan)
-                                    END
-                                WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
-                                ELSE LEFT(m.tahun_angkatan, 4)
-                            END, '-07-01'
-                        ), '%Y-%m-%d')
-                    ),
-                    INTERVAL (72 + IFNULL(cuti.cuti_semester, 0) * 6) MONTH
-                ) AS batas_awal_terancam,
-                DATE_ADD(
-                    COALESCE(
-                        c.tanggal_diterima,
-                        c.tanggal_pendaftaran,
-                        m.tgl_registrasi,
-                        STR_TO_DATE(CONCAT(
-                            CASE
-                                WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
-                                WHEN LENGTH(m.tahun_angkatan) = 2 THEN
-                                    CASE
-                                        WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
-                                        ELSE CONCAT('20', m.tahun_angkatan)
-                                    END
-                                WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
-                                ELSE LEFT(m.tahun_angkatan, 4)
-                            END, '-07-01'
-                        ), '%Y-%m-%d')
-                    ),
-                    INTERVAL (84 + IFNULL(cuti.cuti_semester, 0) * 6) MONTH
-                ) AS batas_akhir_studi
-            FROM akd_mahasiswa m
-            LEFT JOIN adm_camaba c ON c.no_pendaftaran = m.no_pendaftaran
-            LEFT JOIN akd_program_studi ps ON ps.kode_program_studi = m.kode_program_studi
-            LEFT JOIN simpeg_pegawai dp ON dp.id = m.id_dosen_wali
-            LEFT JOIN (
-                SELECT nim, COUNT(DISTINCT CONCAT(tahun_akademik, '-', semester)) AS cuti_semester
-                FROM akd_detail_cuti_mahasiswa
-                WHERE status_validasi LIKE 'Diterima%'
-                GROUP BY nim
-            ) cuti ON cuti.nim = m.nim
-            WHERE m.lulus = '0'
-              AND COALESCE(
-                    c.tanggal_diterima,
-                    c.tanggal_pendaftaran,
-                    m.tgl_registrasi,
-                    STR_TO_DATE(CONCAT(
-                        CASE
-                            WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
-                            WHEN LENGTH(m.tahun_angkatan) = 2 THEN
-                                CASE
-                                    WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
-                                    ELSE CONCAT('20', m.tahun_angkatan)
-                                END
-                            WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
-                            ELSE LEFT(m.tahun_angkatan, 4)
-                        END, '-07-01'
-                    ), '%Y-%m-%d')
-                  ) IS NOT NULL
-              AND DATE_ADD(
-                    COALESCE(
-                        c.tanggal_diterima,
-                        c.tanggal_pendaftaran,
-                        m.tgl_registrasi,
-                        STR_TO_DATE(CONCAT(
-                            CASE
-                                WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
-                                WHEN LENGTH(m.tahun_angkatan) = 2 THEN
-                                    CASE
-                                        WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
-                                        ELSE CONCAT('20', m.tahun_angkatan)
-                                    END
-                                WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
-                                ELSE LEFT(m.tahun_angkatan, 4)
-                            END, '-07-01'
-                        ), '%Y-%m-%d')
-                    ),
-                    INTERVAL (72 + IFNULL(cuti.cuti_semester, 0) * 6) MONTH
-                  ) <= ?
-              AND DATE_ADD(
-                    COALESCE(
-                        c.tanggal_diterima,
-                        c.tanggal_pendaftaran,
-                        m.tgl_registrasi,
-                        STR_TO_DATE(CONCAT(
-                            CASE
-                                WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
-                                WHEN LENGTH(m.tahun_angkatan) = 2 THEN
-                                    CASE
-                                        WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
-                                        ELSE CONCAT('20', m.tahun_angkatan)
-                                    END
-                                WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
-                                ELSE LEFT(m.tahun_angkatan, 4)
-                            END, '-07-01'
-                        ), '%Y-%m-%d')
-                    ),
-                    INTERVAL (84 + IFNULL(cuti.cuti_semester, 0) * 6) MONTH
-                  ) >= ?
-            ORDER BY COALESCE(
-                c.tanggal_diterima,
-                c.tanggal_pendaftaran,
-                m.tgl_registrasi,
-                STR_TO_DATE(CONCAT(
-                    CASE
-                        WHEN m.tahun_angkatan IS NULL OR m.tahun_angkatan = '' THEN NULL
-                        WHEN LENGTH(m.tahun_angkatan) = 2 THEN
-                            CASE
-                                WHEN CAST(m.tahun_angkatan AS UNSIGNED) >= 90 THEN CONCAT('19', m.tahun_angkatan)
-                                ELSE CONCAT('20', m.tahun_angkatan)
-                            END
-                        WHEN LENGTH(m.tahun_angkatan) = 4 THEN m.tahun_angkatan
-                        ELSE LEFT(m.tahun_angkatan, 4)
-                    END, '-07-01'
-                ), '%Y-%m-%d')
-            ) ASC
-        ";
-
-        return DB::select($sql, [$periodeEnd, $periodeStart]);
-    }
-
 
     public function lap_ipk_Mahasiswa_detail1(Request $request)
     {
@@ -3911,153 +3741,6 @@ ORDER BY status_urutan ASC, a.tahun_angkatan DESC;
         $transkipnilai = DB::select("SELECT * FROM (SELECT DISTINCT akd_transkrip.nim AS nim,akd_mahasiswa.nama_mahasiswa AS nama_mahasiswa,akd_program_pendidikan.nama_program_pendidikan,akd_program_studi.nama_program_studi
         FROM akd_mahasiswa JOIN akd_transkrip ON akd_mahasiswa.nim=akd_transkrip.nim LEFT JOIN akd_program_pendidikan ON akd_mahasiswa.kode_program_pendidikan=akd_program_pendidikan.kode_program_pendidikan JOIN akd_program_studi ON akd_mahasiswa.kode_program_studi=akd_program_studi.kode_program_studi WHERE akd_mahasiswa.nim=akd_transkrip.nim AND akd_mahasiswa.tahun_angkatan='" . $thn . "') AS nilaimahasiswa");
         return $transkipnilai;
-    }
-    // Transkip ICT
-    public function transkipict(Request $request)
-    {
-        $thn = $request->tahunangkatan;
-        $filterTahun = '';
-        if (!empty($thn)) {
-            $filterTahun = " AND m.tahun_angkatan='" . $thn . "'";
-        }
-        $transkipict = DB::select("SELECT * FROM (SELECT DISTINCT hr.nim AS nim,m.nama_mahasiswa AS nama_mahasiswa,akd_program_pendidikan.nama_program_pendidikan,akd_program_studi.nama_program_studi
-        FROM akd_detail_krs a
-        JOIN akd_krs k ON a.id_krs = k.id_krs
-        JOIN akd_heregistrasi hr ON k.id_heregistrasi = hr.id_heregistrasi
-        JOIN akd_mahasiswa m ON m.nim = hr.nim
-        LEFT JOIN akd_program_pendidikan ON m.kode_program_pendidikan = akd_program_pendidikan.kode_program_pendidikan
-        JOIN akd_program_studi ON m.kode_program_studi = akd_program_studi.kode_program_studi
-        WHERE 1=1 $filterTahun) AS nilaimahasiswa");
-        return $transkipict;
-    }
-    public function transkipict_detail(Request $request)
-    {
-        return $this->cetaktranskipictkurikulum($request);
-    }
-    public function transkipict_preview(Request $request)
-    {
-        $nim = $request->nim;
-        $columns = $this->getAkdDetailKrsColumns();
-        $colHuruf = $this->pickDetailKrsColumnName($columns, ['nilai_akhir_huruf', 'nilai_huruf', 'nilai_huruf_akhir']);
-        $colAngka = $this->pickDetailKrsColumnName($columns, ['nilai_akhir_angka', 'nilai_akhir', 'nilai_total', 'nilai_akhir1']);
-        if (!$colHuruf && !$colAngka) {
-            return [];
-        }
-        $hurufField = $colHuruf ? "a.$colHuruf" : "NULL";
-        $angkaField = $colAngka ? "a.$colAngka" : "NULL";
-        $hasHurufCond = $colHuruf ? "COALESCE($hurufField,'') <> ''" : "1=0";
-        $hasAngkaCond = $colAngka ? "$angkaField IS NOT NULL" : "1=0";
-
-        $predCols = $this->getPredikatColumns();
-        $minCol = $this->pickPredikatColumnName($predCols, ['nilai_awal', 'nilai_min', 'nilai_bawah', 'nilai_angka_awal', 'nilai_angka_min', 'nilai_minimum', 'batas_bawah']);
-        $maxCol = $this->pickPredikatColumnName($predCols, ['nilai_akhir', 'nilai_max', 'nilai_atas', 'nilai_angka_akhir', 'nilai_angka_max', 'nilai_maximum', 'batas_atas']);
-        $rangeClause = ($minCol && $maxCol)
-            ? "$angkaField BETWEEN p2.$minCol AND p2.$maxCol"
-            : "1=0";
-        $rangeOrder = $minCol ? "ORDER BY p2.$minCol DESC" : "";
-
-        $nilaiHurufExpr = "CASE WHEN $hasHurufCond THEN $hurufField
-            ELSE (SELECT p2.nilai_huruf_akhir FROM akd_predikat_nilai_huruf p2 WHERE $rangeClause $rangeOrder LIMIT 1) END";
-        $mutuExpr = "CASE WHEN $hasHurufCond THEN COALESCE(p.mutu,0)
-            ELSE (SELECT p2.mutu FROM akd_predikat_nilai_huruf p2 WHERE $rangeClause $rangeOrder LIMIT 1) END";
-
-        $baseQuery = "SELECT a.id_detail_krs,f.id_matakuliah,g.kode_matakuliah,g.nama_matakuliah,g.sks_matakuliah,
-            $angkaField AS nilai_angka_ict,
-            $nilaiHurufExpr AS nilai_huruf_akhir,$mutuExpr AS mutu,f.tahun,f.semester
-            FROM akd_detail_krs a
-            JOIN akd_krs k ON a.id_krs = k.id_krs
-            JOIN akd_heregistrasi hr ON k.id_heregistrasi = hr.id_heregistrasi
-            JOIN akd_kelas_kuliah d ON a.id_kelas = d.id_kelas
-            JOIN akd_penawaran_matakuliah f ON f.id_tawar = d.id_tawar
-            JOIN akd_matakuliah g ON g.id_matakuliah = f.id_matakuliah
-            LEFT JOIN akd_predikat_nilai_huruf p ON p.nilai_huruf_akhir = $hurufField
-            WHERE hr.nim='" . $nim . "' AND ($hasHurufCond OR $hasAngkaCond)";
-
-        $best = collect(DB::select("SELECT base.id_matakuliah,base.kode_matakuliah,base.nama_matakuliah,base.sks_matakuliah,
-            base.nilai_huruf_akhir,base.mutu,base.tahun,base.semester
-            FROM (" . $baseQuery . ") base
-            WHERE NOT EXISTS (
-                SELECT 1 FROM (" . $baseQuery . ") b2
-                WHERE b2.id_matakuliah = base.id_matakuliah
-                AND (
-                    b2.mutu > base.mutu
-                    OR (b2.mutu = base.mutu AND (b2.tahun*10 + b2.semester) > (base.tahun*10 + base.semester))
-                    OR (b2.mutu = base.mutu AND (b2.tahun*10 + b2.semester) = (base.tahun*10 + base.semester) AND b2.id_detail_krs > base.id_detail_krs)
-                )
-            )
-            ORDER BY base.id_matakuliah ASC"));
-
-        $latest = collect(DB::select("SELECT base.id_matakuliah,base.kode_matakuliah,base.nama_matakuliah,base.sks_matakuliah,
-            base.nilai_huruf_akhir,base.mutu,base.tahun,base.semester
-            FROM (" . $baseQuery . ") base
-            WHERE NOT EXISTS (
-                SELECT 1 FROM (" . $baseQuery . ") b2
-                WHERE b2.id_matakuliah = base.id_matakuliah
-                AND (
-                    (b2.tahun*10 + b2.semester) > (base.tahun*10 + base.semester)
-                    OR ((b2.tahun*10 + b2.semester) = (base.tahun*10 + base.semester) AND b2.id_detail_krs > base.id_detail_krs)
-                )
-            )
-            ORDER BY base.id_matakuliah ASC"));
-
-        $latestMap = [];
-        foreach ($latest as $row) {
-            $latestMap[$row->id_matakuliah] = $row;
-        }
-
-        $rows = [];
-        $changed = 0;
-        foreach ($best as $row) {
-            $latestRow = $latestMap[$row->id_matakuliah] ?? null;
-            $status = 'Sama';
-            if ($latestRow) {
-                $isDifferent = ($latestRow->nilai_huruf_akhir != $row->nilai_huruf_akhir) ||
-                    ((float) $latestRow->mutu != (float) $row->mutu);
-                if ($isDifferent) {
-                    $status = 'Berubah';
-                    $changed++;
-                }
-            }
-            $rows[] = [
-                'id_matakuliah' => $row->id_matakuliah,
-                'kode_matakuliah' => $row->kode_matakuliah,
-                'nama_matakuliah' => $row->nama_matakuliah,
-                'sks_matakuliah' => $row->sks_matakuliah,
-                'nilai_terbaru' => $latestRow->nilai_huruf_akhir ?? null,
-                'nilai_terbaik' => $row->nilai_huruf_akhir ?? null,
-                'mutu_terbaru' => $latestRow->mutu ?? null,
-                'mutu_terbaik' => $row->mutu ?? null,
-                'tahun_terbaru' => $latestRow->tahun ?? null,
-                'semester_terbaru' => $latestRow->semester ?? null,
-                'tahun_terbaik' => $row->tahun ?? null,
-                'semester_terbaik' => $row->semester ?? null,
-                'status' => $status
-            ];
-        }
-
-        return response()->json([
-            'total' => count($rows),
-            'changed' => $changed,
-            'data' => $rows
-        ]);
-    }
-
-    public function khs_all(Request $request)
-    {
-        $nim = $request->nim;
-        $data = DB::select("SELECT hr.tahun, hr.semester,
-            mk.kode_matakuliah, mk.nama_matakuliah, mk.sks_matakuliah AS sks,
-            d.nilai_akhir_huruf, p.mutu, kk.nama_kelas
-            FROM akd_heregistrasi hr
-            JOIN akd_krs k ON hr.id_heregistrasi = k.id_heregistrasi
-            LEFT JOIN akd_detail_krs d ON d.id_krs = k.id_krs
-            LEFT JOIN akd_kelas_kuliah kk ON d.id_kelas = kk.id_kelas
-            LEFT JOIN akd_penawaran_matakuliah pm ON kk.id_tawar = pm.id_tawar
-            LEFT JOIN akd_matakuliah mk ON pm.id_matakuliah = mk.id_matakuliah
-            LEFT JOIN akd_predikat_nilai_huruf p ON p.nilai_huruf_akhir = d.nilai_akhir_huruf
-            WHERE hr.nim = '" . $nim . "'
-            ORDER BY hr.tahun ASC, hr.semester ASC, mk.kode_matakuliah ASC");
-        return $data;
     }
     // Transkip Akademik
     public function transkipakademik(Request $request)
@@ -4956,66 +4639,6 @@ FROM akd_transkrip,akd_matakuliah,akd_predikat_nilai_huruf WHERE akd_transkrip.n
 
 
         return $transkipnilai1;
-    }
-    public function cetaktranskipictkurikulum(Request $request)
-    {
-        $nim = $request->nim;
-
-        $columns = $this->getAkdDetailKrsColumns();
-        $colHuruf = $this->pickDetailKrsColumnName($columns, ['nilai_akhir_huruf', 'nilai_huruf', 'nilai_huruf_akhir']);
-        $colAngka = $this->pickDetailKrsColumnName($columns, ['nilai_akhir_angka', 'nilai_akhir', 'nilai_total', 'nilai_akhir1']);
-        if (!$colHuruf && !$colAngka) {
-            return response()->json([
-                'total' => 0,
-                'changed' => 0,
-                'data' => []
-            ]);
-        }
-        $hurufField = $colHuruf ? "a.$colHuruf" : "NULL";
-        $angkaField = $colAngka ? "a.$colAngka" : "NULL";
-        $hasHurufCond = $colHuruf ? "COALESCE($hurufField,'') <> ''" : "1=0";
-        $hasAngkaCond = $colAngka ? "$angkaField IS NOT NULL" : "1=0";
-
-        $predCols = $this->getPredikatColumns();
-        $minCol = $this->pickPredikatColumnName($predCols, ['nilai_awal', 'nilai_min', 'nilai_bawah', 'nilai_angka_awal', 'nilai_angka_min', 'nilai_minimum', 'batas_bawah']);
-        $maxCol = $this->pickPredikatColumnName($predCols, ['nilai_akhir', 'nilai_max', 'nilai_atas', 'nilai_angka_akhir', 'nilai_angka_max', 'nilai_maximum', 'batas_atas']);
-        $rangeClause = ($minCol && $maxCol)
-            ? "$angkaField BETWEEN p2.$minCol AND p2.$maxCol"
-            : "1=0";
-        $rangeOrder = $minCol ? "ORDER BY p2.$minCol DESC" : "";
-
-        $nilaiHurufExpr = "CASE WHEN $hasHurufCond THEN $hurufField
-            ELSE (SELECT p2.nilai_huruf_akhir FROM akd_predikat_nilai_huruf p2 WHERE $rangeClause $rangeOrder LIMIT 1) END";
-        $mutuExpr = "CASE WHEN $hasHurufCond THEN COALESCE(p.mutu,0)
-            ELSE (SELECT p2.mutu FROM akd_predikat_nilai_huruf p2 WHERE $rangeClause $rangeOrder LIMIT 1) END";
-
-        $baseQuery = "SELECT a.id_detail_krs,f.id_matakuliah,g.kode_matakuliah,g.nama_matakuliah,g.sks_matakuliah,
-            $angkaField AS nilai_angka_ict,
-            $nilaiHurufExpr AS nilai_huruf_akhir,$mutuExpr AS mutu,f.tahun,f.semester
-            FROM akd_detail_krs a
-            JOIN akd_krs k ON a.id_krs = k.id_krs
-            JOIN akd_heregistrasi hr ON k.id_heregistrasi = hr.id_heregistrasi
-            JOIN akd_kelas_kuliah d ON a.id_kelas = d.id_kelas
-            JOIN akd_penawaran_matakuliah f ON f.id_tawar = d.id_tawar
-            JOIN akd_matakuliah g ON g.id_matakuliah = f.id_matakuliah
-            LEFT JOIN akd_predikat_nilai_huruf p ON p.nilai_huruf_akhir = $hurufField
-            WHERE hr.nim='" . $nim . "' AND ($hasHurufCond OR $hasAngkaCond)";
-
-        $transkipict = DB::select("SELECT base.id_matakuliah,base.kode_matakuliah,base.nama_matakuliah,base.sks_matakuliah,
-            base.nilai_huruf_akhir,base.mutu,base.tahun,base.semester
-            FROM (" . $baseQuery . ") base
-            WHERE NOT EXISTS (
-                SELECT 1 FROM (" . $baseQuery . ") b2
-                WHERE b2.id_matakuliah = base.id_matakuliah
-                AND (
-                    b2.mutu > base.mutu
-                    OR (b2.mutu = base.mutu AND (b2.tahun*10 + b2.semester) > (base.tahun*10 + base.semester))
-                    OR (b2.mutu = base.mutu AND (b2.tahun*10 + b2.semester) = (base.tahun*10 + base.semester) AND b2.id_detail_krs > base.id_detail_krs)
-                )
-            )
-            ORDER BY base.id_matakuliah ASC");
-
-        return $transkipict;
     }
 
     public function gettranskipnilai_cetak(Request $request)
@@ -6531,8 +6154,6 @@ WHERE
     public function info_kelas_nilai(Request $request)
     {
         $idKelas = $request->id_kelas;
-        $isKelas = DB::table('akd_kelas_kuliah')->where('id_kelas', $idKelas)->exists();
-        $where = $isKelas ? 'd.id_kelas = ?' : 'd.id_tawar = ?';
         $info = DB::select("SELECT d.id_kelas, d.nama_kelas, f.tahun, f.semester, f.smt_matakuliah, f.sks_matakuliah AS sks_penawaran,
         g.kode_matakuliah, g.nama_matakuliah, g.sks_matakuliah, ps.nama_program_studi, ps.kode_prodi_forlab, fak.nama_fakultas,
         CONCAT_WS('', dosen1.gelar_depan, dosen1.nama, dosen1.gelar_belakang) AS dosen1,
@@ -6544,7 +6165,7 @@ WHERE
         JOIN akd_fakultas fak ON fak.kode_fakultas = ps.kode_fakultas
         LEFT JOIN simpeg_pegawai dosen1 ON dosen1.id = f.kode_dosen
         LEFT JOIN simpeg_pegawai dosen2 ON dosen2.id = f.kode_dosen2
-        WHERE {$where} LIMIT 1", [$idKelas]);
+        WHERE d.id_kelas = '$idKelas' OR d.id_tawar = '$idKelas' LIMIT 1");
 
         return $info;
     }

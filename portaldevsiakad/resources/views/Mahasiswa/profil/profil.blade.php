@@ -40,7 +40,7 @@
             </div>
 
             <div class="widget-user-image">
-                <img id="foto_mahasiswa" class="rounded-circle" src="{{ url('images/nouser.gif') }}" alt="User Avatar">
+                <img class="rounded-circle" src="{{ url('images/nouser.gif') }}" alt="User Avatar">
             </div>
             <div class="box-footer">
                 <div class="row">
@@ -119,64 +119,64 @@
 						<div class="tab-pane active" id="profilpersonal" role="tabpanel">
 							<div class="p-15">    
                                             <div class="form-group row">                                                                            
-                                                <label for="inputName" class="col-sm-2 control-label">Nama Lengkap</label>
+                                                <label for="inputName" class="col-sm-1 control-label">Nama Lengkap</label>
                         
-                                                <div class="col-sm-9">
+                                                <div class="col-sm-10">
                                                 <input class="form-control" type="hidden" name="nim" id="nim" value="{{ $session_nim }}">
                                                 <input type="hidden" class="form-control" id="no_pendaftaran" name="no_pendaftaran">
                                                 <p>: <span class="text-gray pl-10" id="nama_lengkap">-</span></p>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label for="inputName" class="col-sm-2 control-label">NIK KTP</label>
-                                                <div class="col-sm-9">
+                                                <label for="inputName" class="col-sm-1 control-label">NIK KTP</label>
+                                                <div class="col-sm-10">
                                                 <p>: <span class="text-gray pl-10" id="nik_ktp">-</span></p>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label for="inputName" class="col-sm-2 control-label">Email</label>
-                                                <div class="col-sm-9">
+                                                <label for="inputName" class="col-sm-1 control-label">Email</label>
+                                                <div class="col-sm-10">
                                                 <p>: <span class="text-gray pl-10" id="email_side">-</span></p>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label for="inputName" class="col-sm-2 control-label">No Telepon</label>
-                                                <div class="col-sm-9">
+                                                <label for="inputName" class="col-sm-1 control-label">No Telepon</label>
+                                                <div class="col-sm-10">
                                                 <p>: <span class="text-gray pl-10" id="phone_side">-</span></p>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label for="inputEmail" class="col-sm-2 control-label">Tempat/tgl lahir</label>
+                                                <label for="inputEmail" class="col-sm-1 control-label">Tempat/tgl lahir</label>
 
-                                                <div class="col-sm-9">
+                                                <div class="col-sm-10">
                                                 <p>: <span class="text-gray pl-10" id="tempat_lahir">-</span>/<span class="text-gray pl-10" id="tgl_lahir">-</span></p>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                    <label for="inputExperience" class="col-sm-2 control-label">Alamat</label>  
-                                                    <div class="col-sm-9">
+                                                    <label for="inputExperience" class="col-sm-1 control-label">Alamat</label>  
+                                                    <div class="col-sm-10">
                                                     <p>: RT:<span class="text-gray pl-10" id="rt">-</span>, RW:<span class="text-gray pl-10" id="rw">-</span>, Kode Pos:<span class="text-gray pl-10" id="kode_pos">-</span></p>
                                                     </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label class="col-sm-2 control-label">Jenis Kelamin</label>
+                                                <label class="col-sm-1 control-label">Jenis Kelamin</label>
 
-                                                <div class="col-sm-9">
+                                                <div class="col-sm-10">
                                                 <p>: <span class="text-gray pl-10" id="jk">-</span></p>
                                                 </div>
                                             </div>
 
                                             <div class="form-group row">
-                                                <label class="col-sm-2 control-label">Agama</label>
+                                                <label class="col-sm-1 control-label">Agama</label>
 
-                                                <div class="col-sm-9">
+                                                <div class="col-sm-10">
                                                 <p>: <span class="text-gray pl-10" id="agama">-</span></p>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label class="col-sm-2 control-label">Kewarganegaraan</label>
+                                                <label class="col-sm-1 control-label">Kewarganegaraan</label>
 
-                                                <div class="col-sm-9">
+                                                <div class="col-sm-10">
                                                 <p>: <span class="text-gray pl-10" id="kwg">-</span></p>
                                                 </div>
                                             </div>
@@ -185,39 +185,39 @@
 						<div class="tab-pane" id="profilpendidikan" role="tabpanel">
 							<div class="p-15">
                             <div class="form-group row">
-                                    <label for="inputName" class="col-sm-2 control-label">Pendidikan Terakhir</label>
+                                    <label for="inputName" class="col-sm-1 control-label">Pendidikan Terakhir</label>
             
-                                    <div class="col-sm-9">
+                                    <div class="col-sm-10">
                                     <p>: <span class="text-gray pl-10" id="pendidikan_terakhir">-</span></p>
                                     </div>
                                     </div>
 
                                     <div class="form-group row">
-                                        <label for="inputName" class="col-sm-2 control-label">Jurusan</label>
+                                        <label for="inputName" class="col-sm-1 control-label">Jurusan</label>
                 
-                                    <div class="col-sm-9">
+                                    <div class="col-sm-10">
                                     <p>: <span class="text-gray pl-10" id="jurusan_slta">-</span></p>
                                     </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label for="inputName" class="col-sm-2 control-label">Alamat</label>
+                                        <label for="inputName" class="col-sm-1 control-label">Alamat</label>
                 
-                                    <div class="col-sm-9">
+                                    <div class="col-sm-10">
                                     <p>: <span class="text-gray pl-10" id="alamat_slta">-</span></p>
                                     </div>
                                     </div>
 
                                     <div class="form-group row">
-                                        <label for="inputName" class="col-sm-2 control-label">Nomor Ijazah</label>
+                                        <label for="inputName" class="col-sm-1 control-label">Nomor Ijazah</label>
                 
-                                    <div class="col-sm-9">
+                                    <div class="col-sm-10">
                                     <p>: <span class="text-gray pl-10" id="no_ijazah_slta">-</span></p>
                                     </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label for="inputName" class="col-sm-2 control-label">Tahun Ijazah</label>
+                                        <label for="inputName" class="col-sm-1 control-label">Tahun Ijazah</label>
                 
-                                    <div class="col-sm-9">
+                                    <div class="col-sm-10">
                                     <p>: <span class="text-gray pl-10" id="tahun_ijazah_slta">-</span></p>
                                     </div>
 								</div>
@@ -226,51 +226,51 @@
 						<div class="tab-pane" id="profilayah" role="tabpanel">
 							<div class="p-15">			
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Nama Ayah</label>
+                                <label for="inputName" class="col-sm-1 control-label">Nama Ayah</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="nama_ayah">-</span></p>
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Agama</label>
+                                <label for="inputName" class="col-sm-1 control-label">Agama</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="agama_ayah">-</span></p>
                                 </div>
                                 </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Pendidikan</label>
+                                <label for="inputName" class="col-sm-1 control-label">Pendidikan</label>
 
-                            <div class="col-sm-9">
+                            <div class="col-sm-10">
                             <p>: <span class="text-gray pl-10" id="pendidikan_ayah">-</span></p>
                             </div>
                             </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Pekerjaan</label>
+                                <label for="inputName" class="col-sm-1 control-label">Pekerjaan</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="pekerjaan_ayah">-</span></p>
                             </div>
                             </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Penghasilan</label>
+                                <label for="inputName" class="col-sm-1 control-label">Penghasilan</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="penghasilan_ayah">-</span></p>
                             </div>
                             </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Phone</label>
+                                <label for="inputName" class="col-sm-1 control-label">Phone</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="phone_ayah">-</span></p>
                             </div>
                             </div>
                             <div class="form-group row">
-                            <label for="inputEmail" class="col-sm-2 control-label">Alamat Lengkap</label>
+                            <label for="inputEmail" class="col-sm-1 control-label">Alamat Lengkap</label>
     
-                            <div class="col-sm-9">
+                            <div class="col-sm-10">
                             <p>: <span class="text-gray pl-10" id="alamat_ayah">-</span></p>
                             </div>
                             </div>
@@ -279,51 +279,51 @@
 						<div class="tab-pane" id="profilibu" role="tabpanel">
 							<div class="p-15">			
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Nama Ibu</label>
+                                <label for="inputName" class="col-sm-1 control-label">Nama Ibu</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="nama_ibu">-</span></p>
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Agama</label>
+                                <label for="inputName" class="col-sm-1 control-label">Agama</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="agama_ibu">-</span></p>
                                 </div>
                                 </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Pendidikan</label>
+                                <label for="inputName" class="col-sm-1 control-label">Pendidikan</label>
 
-                            <div class="col-sm-9">
+                            <div class="col-sm-10">
                             <p>: <span class="text-gray pl-10" id="pendidikan_ibu">-</span></p>
                             </div>
                             </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Pekerjaan</label>
+                                <label for="inputName" class="col-sm-1 control-label">Pekerjaan</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="pekerjaan_ibu">-</span></p>
                             </div>
                             </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Penghasilan</label>
+                                <label for="inputName" class="col-sm-1 control-label">Penghasilan</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="penghasilan_ibu">-</span></p>
                             </div>
                             </div>
                             <div class="form-group row">
-                                <label for="inputName" class="col-sm-2 control-label">Phone</label>
+                                <label for="inputName" class="col-sm-1 control-label">Phone</label>
 
-                                <div class="col-sm-9">
+                                <div class="col-sm-10">
                                 <p>: <span class="text-gray pl-10" id="phone_ibu">-</span></p>
                             </div>
                             </div>
                             <div class="form-group row">
-                            <label for="inputEmail" class="col-sm-2 control-label">Alamat Lengkap</label>
+                            <label for="inputEmail" class="col-sm-1 control-label">Alamat Lengkap</label>
     
-                            <div class="col-sm-9">
+                            <div class="col-sm-10">
                             <p>: <span class="text-gray pl-10" id="alamat_ibu">-</span></p>
                             </div>
                             </div>
@@ -368,8 +368,8 @@
                     $('#nim_side').html(result.nim);
                     $('#nama_program_pendidikan_side').html(result.nama_program_pendidikan);
                     $('#tahun_angkatan_side').html(result.tahun_angkatan);
-                    $('#email_side').html(result.email_mhs || result.email || '');
-                    $('#phone_side').html(result.telp || result.no_telp || result.no_telepon || '');
+                    $('#email_side').html(result.email);
+                    $('#phone_side').html(result.telp);
                     $('#prodi_side').html(result.nama_program_studi);
                     $('#nama_prodi_profil').html(result.nama_program_studi);
                     $('#fakultas_side').html(result.nama_fakultas);
@@ -381,12 +381,10 @@
                     $('#no_pendaftaran4').val(result.no_pendaftaran);
                     $('#nama_lengkap_profil').html(result.nama_mahasiswa);
                     $('#dosenwali').html(result.dosenwali);
-                    var tempatLahir = result.tempat_lahir_mhs || result.tempat_lahir || '';
-                    var tanggalLahir = result.tanggal_lahir_mhs || result.tanggal_lahir || '';
-                    $('#ttl').html(result.ttl || (tempatLahir && tanggalLahir ? (tempatLahir + ' / ' + tanggalLahir) : ''));
-                    $('#nik_ktp').html(result.nik_mhs || result.nik || '');
-                    $('#tempat_lahir').html(tempatLahir);
-                    $('#tgl_lahir').html(tanggalLahir);
+                    $('#ttl').html(result.ttl);
+                    $('#nik_ktp').html(result.nik);
+                    $('#tempat_lahir').html(result.tempat_lahir);
+                    $('#tgl_lahir').html(result.tanggal_lahir);
                     $('#alamat_lengkap').html(result.alamat_lengkap);
                     $('#alamat_asal').text(result.alamat_asal);
                     $('#rt').html(result.rt);
@@ -408,12 +406,6 @@
                     $('#alamat_slta').html(result.alamat_slta);
                     $('#no_ijazah_slta').html(result.no_ijazah_slta);
                     $('#tahun_ijazah_slta').html(result.tahun_ijazah_slta);
-
-                    if (result.foto_mhs) {
-                        $('#foto_mahasiswa').attr('src', "{{ url('foto_mahasiswa') }}/" + result.foto_mhs);
-                    } else {
-                        $('#foto_mahasiswa').attr('src', "{{ url('images/nouser.gif') }}");
-                    }
 
                     profil_ayah(result.no_pendaftaran);
                     profil_ibu(result.no_pendaftaran);

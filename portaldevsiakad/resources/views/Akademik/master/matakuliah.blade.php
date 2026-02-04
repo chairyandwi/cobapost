@@ -138,6 +138,10 @@
                                                 <th style="background-color: rgba(214, 162, 19, 0.836); color:white;">Sifat
                                                     Makul
                                                 </th>
+                                                <th style="background-color: rgba(214, 162, 19, 0.836); color:white;"
+                                                    class="penyelenggara-col">
+                                                    Prodi Penyelenggara
+                                                </th>
                                                 <th style="background-color: rgba(214, 162, 19, 0.836); color:white;">Aksi
                                                 </th>
                                             </tr>
@@ -188,6 +192,13 @@
                                                 <th>:</th>
                                                 <th>
                                                     <label id="enama_program_studi1"></label>
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <th>Program Studi Penyelenggara</th>
+                                                <th>:</th>
+                                                <th>
+                                                    <label id="enama_program_studi_penyelenggara1">-</label>
                                                 </th>
                                             </tr>
                                             <tr>
@@ -270,6 +281,70 @@
                                                 id="ekode_fakultas" readonly>
                                             <input class="form-control" type="hidden" name="ekode_program_studi"
                                                 id="ekode_program_studi">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Nama Matakuliah</label>
+                                            <input class="form-control" type="text" name="enama_matakuliah"
+                                                id="enama_matakuliah">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Nama Matakuliah Inggris</label>
+                                            <input class="form-control" type="text" name="enama_matakuliah_inggris"
+                                                id="enama_matakuliah_inggris">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Min SKS</label>
+                                            <input class="form-control" type="number" name="emin_sks" id="emin_sks">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>SKS</label>
+                                            <select class="form-control" name="esks_matakuliah" id="esks_matakuliah">
+                                                <option value="">SKS</option>
+                                                <option value="1">1</option>
+                                                <option value="2">2</option>
+                                                <option value="3">3</option>
+                                                <option value="4">4</option>
+                                                <option value="5">5</option>
+                                                <option value="6">6</option>
+                                                <option value="7">7</option>
+                                                <option value="8">8</option>
+                                                <option value="9">9</option>
+                                                <option value="10">10</option>
+                                                <option value="20">20</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Semester</label>
+                                            <select class="form-control" name="esemester" id="esemester">
+                                                <option value="">Semester</option>
+                                                <option value="1">1</option>
+                                                <option value="2">2</option>
+                                                <option value="3">3</option>
+                                                <option value="4">4</option>
+                                                <option value="5">5</option>
+                                                <option value="6">6</option>
+                                                <option value="7">7</option>
+                                                <option value="8">8</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Bobot Nilai</label>
+                                            <select class="form-control eselectnilaimatakuliah" name="ebobot_nilai"
+                                                id="ebobot_nilai">
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Sifat Matakuliah</label>
+                                            <select class="form-control eselectsifatmatakuliah" name="esifatmatakuliah"
+                                                id="esifatmatakuliah">
+                                            </select>
+                                        </div>
+                                        <div class="form-group" id="program_studi_penyelenggara_group"
+                                            style="display: none;">
+                                            <label>Program Studi Penyelenggara</label>
+                                            <select class="form-control" name="ekode_program_studi_penyelenggara"
+                                                id="ekode_program_studi_penyelenggara">
+                                            </select>
                                         </div>
                                     </div>
                                     <div class="modal-footer float-right">
@@ -497,6 +572,9 @@
         $(document).ready(function() {
             var token = "{{ Session::get('token') }}";
             var userlogin = "{{ Session::get('username') }}";
+            var programStudiMaster = [];
+            var programStudiUniversitasKode = '';
+            var isUniversitasAdd = false;
             // Cache modal (biar rapi)
             const $modalRPL = $('#modal_show_list_rps');
             const $modalEdit = $('#modal_edit_rps_pertemuan');
@@ -505,6 +583,42 @@
             var kd_fakultas = $('#kode_fakultas').val();
 
             programstudi();
+
+            function buildProgramStudiOptions(selectedKode, includeUniversitas) {
+                var options = '<option value="">-Pilih Program Studi-</option>';
+                for (var i = 0; i < programStudiMaster.length; i++) {
+                    var item = programStudiMaster[i];
+                    var nama = (item.nama_program_studi || '').toLowerCase();
+                    if (!includeUniversitas && nama === 'universitas') {
+                        continue;
+                    }
+                    var selected = item.kode_program_studi == selectedKode ? ' selected' : '';
+                    options += '<option value="' + item.kode_program_studi + '"' + selected + '>' +
+                        item.nama_program_studi + '</option>';
+                }
+                return options;
+            }
+
+            function resolveProgramStudiUniversitasKode() {
+                programStudiUniversitasKode = '';
+                for (var i = 0; i < programStudiMaster.length; i++) {
+                    var item = programStudiMaster[i];
+                    var nama = (item.nama_program_studi || '').toLowerCase();
+                    if (nama === 'universitas') {
+                        programStudiUniversitasKode = item.kode_program_studi || '';
+                        break;
+                    }
+                }
+            }
+
+            function findProgramStudiByKode(kode) {
+                for (var i = 0; i < programStudiMaster.length; i++) {
+                    if (programStudiMaster[i].kode_program_studi == kode) {
+                        return programStudiMaster[i];
+                    }
+                }
+                return null;
+            }
 
             function programstudi() {
                 $.ajax({
@@ -515,6 +629,8 @@
                         "username": userlogin
                     },
                     success: function(result) {
+                        programStudiMaster = result || [];
+                        resolveProgramStudiUniversitasKode();
                         var jml = result.length;
                         var s = '<option value="">Program Studi</option>';
                         for (i = 0; i < jml; i++) {
@@ -528,6 +644,26 @@
                         tbkurikulum(nama_program_studi);
                     }
                 })
+            }
+
+            function ensureProgramStudiMaster(callback) {
+                if (programStudiMaster.length) {
+                    callback();
+                    return;
+                }
+                $.ajax({
+                    type: 'GET',
+                    url: "{{ config('setting.second_url') }}akademik/tampilprogramstudi",
+                    headers: {
+                        "Authorization": 'Bearer ' + token,
+                        "username": userlogin
+                    },
+                    success: function(result) {
+                        programStudiMaster = result || [];
+                        resolveProgramStudiUniversitasKode();
+                        callback();
+                    }
+                });
             }
 
             $('#programstudi').on('change', function(event) {
@@ -575,6 +711,7 @@
                 var nama_prodi = $(this).data('prodi');
                 var kode_fakultas = $(this).data('id_fakultas');
                 var nama_fakultas = $(this).data('fakultas');
+                isUniversitasAdd = (nama_prodi || '').toString().trim().toLowerCase() === 'universitas';
                 $(".modal-body #kode_prodi").val(kode_prodi);
                 $(".modal-body #kode_fakultas").val(kode_fakultas);
                 $(".modal-body #nama_prodi").text('Program Studi: ' + nama_prodi);
@@ -582,6 +719,11 @@
                 // Simpan juga ke hidden input global
                 $("#global_kode_prodi").val(kode_prodi);
                 $("#global_kode_fakultas").val(kode_fakultas);
+                if (isUniversitasAdd) {
+                    $('.penyelenggara-col').show();
+                } else {
+                    $('.penyelenggara-col').hide();
+                }
                 // $('#addBookDialog').modal('show');
             });
 
@@ -792,6 +934,36 @@
                     $('#ekode_matakuliah1').html(data['kode_matakuliah']);
                     $('#enama_program_studi').html(data['nama_program_studi']);
                     $('#enama_program_studi1').html(data['nama_program_studi']);
+                    var namaProdi = (data['nama_program_studi'] || '').toString().trim().toLowerCase();
+                    var penyelenggaraKode = data['kode_program_studi_penyelenggara'] || '';
+                    var penyelenggaraNama = data['nama_program_studi_penyelenggara'] || '-';
+                    var isUniversitas = namaProdi === 'universitas' || !!penyelenggaraKode ||
+                        (programStudiUniversitasKode && data['kode_prodi'] == programStudiUniversitasKode);
+                    ensureProgramStudiMaster(function() {
+                        if (programStudiUniversitasKode && data['kode_prodi'] == programStudiUniversitasKode) {
+                            isUniversitas = true;
+                        }
+                        if (isUniversitas && penyelenggaraKode && !data['kode_fakultas']) {
+                            var prodiInfo = findProgramStudiByKode(penyelenggaraKode);
+                            if (prodiInfo && prodiInfo.kode_fakultas) {
+                                $('#ekode_fakultas').val(prodiInfo.kode_fakultas);
+                            }
+                        }
+                        if (isUniversitas) {
+                            $('#program_studi_penyelenggara_group').show();
+                            $('#ekode_program_studi_penyelenggara').html(
+                                buildProgramStudiOptions(penyelenggaraKode, false)
+                            );
+                            $('#enama_program_studi_penyelenggara1').html(penyelenggaraNama || '-');
+                        } else {
+                            $('#program_studi_penyelenggara_group').hide();
+                            $('#ekode_program_studi_penyelenggara').html(
+                                buildProgramStudiOptions('', false)
+                            );
+                            $('#ekode_program_studi_penyelenggara').val('');
+                            $('#enama_program_studi_penyelenggara1').html('-');
+                        }
+                    });
                     $('#enama_matakuliah').val(data['nama_matakuliah']);
                     $('#enama_matakuliah1').html(data['nama_matakuliah']);
                     $('#enama_matakuliah_inggris').val(data['nama_matakuliah_inggris']);
@@ -824,18 +996,19 @@
                     } else if (data['kode_sifat_matakuliah'] == '2') {
                         $('#ekode_sifat_matakuliah1').html('Pilihan');
                     }
-                    if (data['kode_sifat_matakuliah'] == '1') {
-                        $("#esifatmatakuliah").empty().append('<option>Wajib</option>').val('Wajib')
-                            .trigger('change');
-                    } else if (data['kode_sifat_matakuliah'] == '2') {
-                        $("#esifatmatakuliah").empty().append('<option>Pilihan</option>').val('Pilihan')
-                            .trigger('change');
+                    if (data['kode_sifat_matakuliah']) {
+                        var sifatText = data['kode_sifat_matakuliah'] == '1' ? 'Wajib' : 'Pilihan';
+                        var sifatOption = new Option(sifatText, data['kode_sifat_matakuliah'], true, true);
+                        $("#esifatmatakuliah").empty().append(sifatOption).trigger('change');
                     }
                 });
 
                 // edit
                 $('#form_edit').off('submit').on('submit', function(event) {
                     event.preventDefault();
+                    if (!$('#program_studi_penyelenggara_group').is(':visible')) {
+                        $('#ekode_program_studi_penyelenggara').val('');
+                    }
                     var form_data = $(this).serialize();
                     $.ajax({
                         url: "{{ config('setting.second_url') }}akademik/edit-matakuliah",
@@ -863,6 +1036,20 @@
                             }
                         }
                     })
+                });
+
+                $('#ekode_program_studi_penyelenggara').off('change').on('change', function() {
+                    var selectedText = $('#ekode_program_studi_penyelenggara option:selected').text();
+                    if (selectedText && selectedText !== '-Pilih Program Studi-') {
+                        $('#enama_program_studi_penyelenggara1').html(selectedText);
+                    } else {
+                        $('#enama_program_studi_penyelenggara1').html('-');
+                    }
+                    var selectedKode = $('#ekode_program_studi_penyelenggara').val();
+                    var prodiInfo = findProgramStudiByKode(selectedKode);
+                    if (prodiInfo && prodiInfo.kode_fakultas) {
+                        $('#ekode_fakultas').val(prodiInfo.kode_fakultas);
+                    }
                 });
 
                 // hapus
@@ -972,6 +1159,12 @@
                     {
                         name: "makul_child",
                         width: '130px',
+                        "sClass": "text-center",
+                        orderable: false
+                    },
+                    {
+                        name: "makul_child",
+                        width: '170px',
                         "sClass": "text-center",
                         orderable: false
                     },
@@ -1095,6 +1288,15 @@
             $('#addrow').on('click', function() {
             var kode_prodi = $("#global_kode_prodi").val();
             var kode_fakultas = $("#global_kode_fakultas").val();
+            var prodiOptions = buildProgramStudiOptions('', false);
+            var penyelenggaraCell = '';
+            if (isUniversitasAdd) {
+                penyelenggaraCell = '<select class="form-control selectprodi_penyelenggara" style="width: 170px;" ' +
+                    'name="kode_program_studi_penyelenggara[]">' + prodiOptions + '</select>';
+            } else {
+                penyelenggaraCell = '<input type="hidden" name="kode_program_studi_penyelenggara[]" value="">' +
+                    '<span class="text-muted">-</span>';
+            }
 
                 tdetail.row.add([
                     '',
@@ -1106,7 +1308,8 @@
                     '<select class="form-control" style="width: 90px;" name="sks_matakuliah[]" id="sks_matakuliah"><option>SKS</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="20">20</option></select>',
                     '<select class="form-control" style="width: 90px;" name="smt_matakuliah[]" id="smt_matakuliah"><option>Semester</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>',
                     '<select class="form-control selectnilaimatakuliah" style="width: 90px;" name="bobot_nilai[]" id="bobot_nilai"></select>',
-                    '<select class="form-control selectsifatmatakuliah" style="width: 150px;" name="kode_sifat_matakuliah[]" id="kode_sifat_matakuliah"></select>'
+                    '<select class="form-control selectsifatmatakuliah" style="width: 150px;" name="kode_sifat_matakuliah[]" id="kode_sifat_matakuliah"></select>',
+                    '<div class="penyelenggara-col">' + penyelenggaraCell + '</div>'
                 ]);
                 // auto inc datatable
                 tdetail.on('order.dt search.dt', function() {
@@ -1135,6 +1338,13 @@
                 tdetail.clear().draw();
                 $(".selectsifatmatakuliah").val([]).trigger("change");
                 $(".selectnilaimatakuliah").val([]).trigger("change");
+            });
+            $('#modal_add').on('shown.bs.modal', function(e) {
+                if (isUniversitasAdd) {
+                    $('.penyelenggara-col').show();
+                } else {
+                    $('.penyelenggara-col').hide();
+                }
             });
 
             $('.eselectkurikulum').select2({
@@ -1205,6 +1415,40 @@
                 }
             }).on('eselectsifatmatakuliah:select', function(evt) {
                 $(".eselectsifatmatakuliah option:selected").val();
+            });
+
+            $('.eselectnilaimatakuliah').select2({
+                allowClear: true,
+                placeholder: '-Bobot Nilai-',
+                ajax: {
+                    dataType: 'json',
+                    url: "{{ config('setting.second_url') }}akademik/select-nilaimatakuliah",
+                    headers: {
+                        "Authorization": 'Bearer ' + token,
+                        "username": userlogin
+                    },
+                    delay: 100,
+                    data: function(params) {
+                        return {
+                            search: params.term
+                        }
+                    },
+                    processResults: function(data) {
+                        var data_array = [];
+                        data.data.forEach(function(value, key) {
+                            data_array.push({
+                                id: value.id,
+                                text: value.text
+                            })
+                        });
+
+                        return {
+                            results: data_array
+                        }
+                    }
+                }
+            }).on('eselectnilaimatakuliah:select', function(evt) {
+                $(".eselectnilaimatakuliah option:selected").val();
             });
             //save
             $('#form_add').on('submit', function(event) {
