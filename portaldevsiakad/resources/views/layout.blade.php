@@ -198,28 +198,28 @@
                                 </a>
 
                                 <div class="dropdown-menu dropdown-menu-right mt-2" aria-labelledby="userDropdown">
-                                    @if (Session::get('tipe') == 'Mahasiswa')
-                                        <a class="dropdown-item" href="{{ route('mhsprofil') }}"><i
-                                                class="ti-user text-muted mr-2"></i> Profil</a>
-                                        <a class="dropdown-item" href="{{ route('mhseditprofil') }}"><i
-                                                class="ti-user text-muted mr-2"></i> Edit Profil</a>
-                                        <a class="dropdown-item" href="{{ route('mhsgantipassword') }}"><i
-                                                class="ti-settings text-muted mr-2"></i> Ganti Password</a>
-                                    @endif
+                        @if ($tipe_login == 'mahasiswa')
+                            <a class="dropdown-item" href="{{ route('mhsprofil') }}"><i
+                                    class="ti-user text-muted mr-2"></i> Profil</a>
+                            <a class="dropdown-item" href="{{ route('mhseditprofil') }}"><i
+                                    class="ti-user text-muted mr-2"></i> Edit Profil</a>
+                            <a class="dropdown-item" href="{{ route('mhsgantipassword') }}"><i
+                                    class="ti-settings text-muted mr-2"></i> Ganti Password</a>
+                        @endif
 
-                                    @if (Session::get('tipe') == 'Dosen')
-                                        <a class="dropdown-item" href="{{ route('dsnprofil') }}"><i
-                                                class="ti-user text-muted mr-2"></i> Profil</a>
-                                        <a class="dropdown-item" href="{{ route('dsneditprofil') }}"><i
-                                                class="ti-user text-muted mr-2"></i> Edit Profil</a>
-                                    @endif
+                        @if ($tipe_login == 'dosen')
+                            <a class="dropdown-item" href="{{ route('dsnprofil') }}"><i
+                                    class="ti-user text-muted mr-2"></i> Profil</a>
+                            <a class="dropdown-item" href="{{ route('dsneditprofil') }}"><i
+                                    class="ti-user text-muted mr-2"></i> Edit Profil</a>
+                        @endif
 
-                                    @if (Session::get('tipe') == 'Pegawai')
-                                        <a class="dropdown-item" href="{{ url('akademik/user') }}"><i
-                                                class="ti-user text-muted mr-2"></i> User</a>
-                                        <a class="dropdown-item" href="{{ url('akademik/gantipassword') }}"><i
-                                                class="ti-user text-muted mr-2"></i> Ganti Password</a>
-                                    @endif
+                        @if ($tipe_login == 'pegawai')
+                            <a class="dropdown-item" href="{{ url('akademik/user') }}"><i
+                                    class="ti-user text-muted mr-2"></i> User</a>
+                            <a class="dropdown-item" href="{{ url('akademik/gantipassword') }}"><i
+                                    class="ti-user text-muted mr-2"></i> Ganti Password</a>
+                        @endif
 
                                     @if (Session::get('impersonating'))
                                         <div class="dropdown-divider"></div>
@@ -230,12 +230,12 @@
                                                 <i class="ti-back-left text-muted mr-2"></i> Kembali ke Admin
                                             </button>
                                         </form>
-                                    @elseif (Session::get('tipe') == 'Pegawai' && $is_superadmin)
-                                        <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item" href="#" data-toggle="modal"
-                                            data-target="#modal_impersonate">
-                                            <i class="ti-user text-muted mr-2"></i> Login As
-                                        </a>
+                        @elseif ($tipe_login == 'pegawai' && $is_superadmin)
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" data-toggle="modal"
+                                data-target="#modal_impersonate">
+                                <i class="ti-user text-muted mr-2"></i> Login As
+                            </a>
                                     @endif
 
                                     <div class="dropdown-divider"></div>
@@ -256,28 +256,28 @@
 
                             <div class="dropdown-menu dropdown-menu-right mt-2" aria-labelledby="miniUserDropdown">
                                 {{-- Isi Dropdown tetap sama --}}
-                                @if (Session::get('tipe') == 'Mahasiswa')
-                                    <a class="dropdown-item" href="{{ route('mhsprofil') }}"><i
-                                            class="ti-user text-muted mr-2"></i> Profil</a>
-                                    <a class="dropdown-item" href="{{ route('mhseditprofil') }}"><i
-                                            class="ti-user text-muted mr-2"></i> Edit Profil</a>
-                                    <a class="dropdown-item" href="{{ route('mhsgantipassword') }}"><i
-                                            class="ti-settings text-muted mr-2"></i> Ganti Password</a>
-                                @endif
+                            @if ($tipe_login == 'mahasiswa')
+                                <a class="dropdown-item" href="{{ route('mhsprofil') }}"><i
+                                        class="ti-user text-muted mr-2"></i> Profil</a>
+                                <a class="dropdown-item" href="{{ route('mhseditprofil') }}"><i
+                                        class="ti-user text-muted mr-2"></i> Edit Profil</a>
+                                <a class="dropdown-item" href="{{ route('mhsgantipassword') }}"><i
+                                        class="ti-settings text-muted mr-2"></i> Ganti Password</a>
+                            @endif
 
-                                @if (Session::get('tipe') == 'Dosen')
-                                    <a class="dropdown-item" href="{{ route('dsnprofil') }}"><i
-                                            class="ti-user text-muted mr-2"></i> Profil</a>
-                                    <a class="dropdown-item" href="{{ route('dsneditprofil') }}"><i
-                                            class="ti-user text-muted mr-2"></i> Edit Profil</a>
-                                @endif
+                            @if ($tipe_login == 'dosen')
+                                <a class="dropdown-item" href="{{ route('dsnprofil') }}"><i
+                                        class="ti-user text-muted mr-2"></i> Profil</a>
+                                <a class="dropdown-item" href="{{ route('dsneditprofil') }}"><i
+                                        class="ti-user text-muted mr-2"></i> Edit Profil</a>
+                            @endif
 
-                                @if (Session::get('tipe') == 'Pegawai')
-                                    <a class="dropdown-item" href="{{ url('akademik/user') }}"><i
-                                            class="ti-user text-muted mr-2"></i> User</a>
-                                    <a class="dropdown-item" href="{{ url('akademik/gantipassword') }}"><i
-                                            class="ti-user text-muted mr-2"></i> Ganti Password</a>
-                                @endif
+                            @if ($tipe_login == 'pegawai')
+                                <a class="dropdown-item" href="{{ url('akademik/user') }}"><i
+                                        class="ti-user text-muted mr-2"></i> User</a>
+                                <a class="dropdown-item" href="{{ url('akademik/gantipassword') }}"><i
+                                        class="ti-user text-muted mr-2"></i> Ganti Password</a>
+                            @endif
 
                                 @if (Session::get('impersonating'))
                                     <div class="dropdown-divider"></div>
@@ -288,12 +288,12 @@
                                             <i class="ti-back-left text-muted mr-2"></i> Kembali ke Admin
                                         </button>
                                     </form>
-                                @elseif (Session::get('tipe') == 'Pegawai' && $is_superadmin)
-                                    <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="#" data-toggle="modal"
-                                        data-target="#modal_impersonate">
-                                        <i class="ti-user text-muted mr-2"></i> Login As
-                                    </a>
+                            @elseif ($tipe_login == 'pegawai' && $is_superadmin)
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal"
+                                    data-target="#modal_impersonate">
+                                    <i class="ti-user text-muted mr-2"></i> Login As
+                                </a>
                                 @endif
 
                                 <div class="dropdown-divider"></div>

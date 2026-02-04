@@ -10,7 +10,8 @@ class AdminImpersonationController extends Controller
 {
     private function canImpersonate(): bool
     {
-        if (Session::get('tipe') !== 'Pegawai') {
+        $tipe = strtolower(trim((string) Session::get('tipe')));
+        if ($tipe !== 'pegawai') {
             return false;
         }
 
