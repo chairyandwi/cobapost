@@ -202,6 +202,7 @@ Route::middleware(['jwtverifie'])->group(function () {
 
     Route::get("/akademik/cek-transkrip-krs", "Akademik@cek_transkrip_krs")->name('dsncek_transkrip_krs');
     Route::get("/akademik/pra-krs/rekap", "PraKrs\\AkademikPraKrs@rekap")->name('akprakrs_rekap');
+    Route::get("/akademik/pra-krs/detail", "PraKrs\\AkademikPraKrs@detail")->name('akprakrs_detail');
     Route::post("/akademik/cetak-khs", "Akademik@cetakkhs")->name('cetakkhs');
     Route::post("/akademik/cetak-krs", "Akademik@cetakkrs")->name('cetakkrs');
     Route::post("/akademik/get-mhs", "Akademik@getmhs_cetak")->name('getmhs_cetak');

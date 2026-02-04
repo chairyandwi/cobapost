@@ -247,6 +247,10 @@
                                     Rencana
                                     Studi</a>
                             </li>
+                            <li class="{{ request()->is('akademik/perkuliahan/pra-krs') ? 'active' : '' }}">
+                                <a href="{{ url('akademik/perkuliahan/pra-krs') }}"><i class="icon-Commit"><span
+                                            class="path1"></span><span class="path2"></span></i>PRA KRS</a>
+                            </li>
                             <li class="{{ request()->is('akademik/hasilstudi') ? 'active' : '' }}">
                                 <a href="{{ url('akademik/hasilstudi') }}"><i class="icon-Commit"><span
                                             class="path1"></span><span class="path2"></span></i>Kartu Hasil

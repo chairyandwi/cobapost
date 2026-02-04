@@ -179,4 +179,29 @@ class MPraKrs extends Model
 
         return $query->get();
     }
+
+    public function detailMinat(Request $request)
+    {
+        $query = DB::table('akd_pra_krs as pk')
+            ->join('akd_mahasiswa as m', 'pk.nim', '=', 'm.nim')
+            ->leftJoin('akd_program_studi as ps', 'm.kode_program_studi', '=', 'ps.kode_program_studi')
+            ->where('pk.id_tawar', $request->id_tawar)
+            ->where('pk.tahun', $request->tahun)
+            ->where('pk.semester', $request->semester)
+            ->select(
+                'pk.id_pra_krs',
+                'pk.nim',
+                'm.nama_mahasiswa',
+                'm.kode_program_studi',
+                'ps.nama_program_studi',
+                'pk.created_at'
+            )
+            ->orderBy('pk.created_at', 'desc');
+
+        if (!empty($request->kode_prodi)) {
+            $query->where('m.kode_program_studi', $request->kode_prodi);
+        }
+
+        return $query->get();
+    }
 }
