@@ -63,6 +63,7 @@ Route::middleware(['jwtverifie'])->group(function () {
     Route::post("/mahasiswa/pra-krs/simpan", "PraKrs\\MahasiswaPraKrs@simpan")->name('mhsprakrs_simpan');
     Route::get("/mahasiswa/pra-krs/hapus", "PraKrs\\MahasiswaPraKrs@hapus")->name('mhsprakrs_hapus');
     Route::get("/mahasiswa/data-khs", "Mahasiswa@datakhs")->name('mhsdatakhs');
+    Route::get("/mahasiswa/data-khs-all", "Mahasiswa@datakhs_all")->name('mhsdatakhs_all');
     Route::get("/mahasiswa/transkrip-nilai", "Mahasiswa@transkripnilai")->name('mhstranskripnilai');
     Route::get("/mahasiswa/list-RPL", "Mahasiswa@list_rpl_mahasiswa")->name('mhslist_rpl_mahasiswa');
     Route::get("/mahasiswa/kalender-krs", "Mahasiswa@cek_bisa_krs")->name('mhscek_bisa_krs');

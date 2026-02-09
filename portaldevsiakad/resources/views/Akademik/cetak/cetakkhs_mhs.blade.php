@@ -1,3 +1,7 @@
+@php
+    $logoPath = public_path('imageup45/logo_up.png');
+    $logoData = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : '';
+@endphp
 <html>
 
 <body>
@@ -11,7 +15,7 @@
         <div class='col-xs-12'>
             <table style='width:100%;'>
                 <tr>
-                    <td style='padding-right:10px;width:80px;'><img src='{{ url('imageup45/logo_up.png') }}'
+                    <td style='padding-right:10px;width:80px;'><img src='{{ $logoData }}'
                             style='width:80px;'></td>
                     <td style='font-size:20px;padding-left:5px;font-weight:bold;'>UNIVERSITAS PROKLAMASI 45
                         <div id='nama_fakultas' style='font-size:20px;margin-top:-5px;'></div>

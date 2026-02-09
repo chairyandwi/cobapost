@@ -37,6 +37,9 @@ Route::middleware(['ceklogin'])->group(function () {
 
     Route::get("/akademik/cetak/cetakkrs/{a}/{b}/{c}", "Akademik@cetakkrs")->name('cetakkrs');
     Route::get("/akademik/cetak/cetakkhs/{a}/{b}/{c}/{d?}", "Akademik@cetakkhs")->name('mhs_cetakkhs');
+    Route::get("/akademik/cetak/cetakkhs-all/{a}", "Akademik@cetakkhs_all")->name('mhs_cetakkhs_all');
+    Route::get("/akademik/cetak/cetakkhs-excel/{a}/{b}/{c}/{d?}", "Akademik@cetakkhs_excel")->name('mhs_cetakkhs_excel');
+    Route::get("/akademik/cetak/cetakkhs-all-excel/{a}", "Akademik@cetakkhs_all_excel")->name('mhs_cetakkhs_all_excel');
     Route::get("/akademik/cetak/cetakberitaacara/{a}", "Akademik@cetakberitaacara")->name('cetakberitaacara');
     Route::get("/akademik/cetak/cetakberitaacaraujian/{id}", "Akademik@cetakberitaacaraujian")->name('cetakberitaacaraujian');
     Route::get("/akademik/cetak/cetakpresensi/{a}", "Akademik@cetakpresensi")->name('cetakpresensi');

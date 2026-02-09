@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\PraKrsRekapExport;
+use App\Exports\KhsSemesterSheet;
+use App\Exports\KhsAllExport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use ZipArchive;
 
@@ -1232,6 +1234,175 @@ class Akademik extends Controller
 
         $title = "Cetak KHS";
         return view('Akademik/cetak/cetakkhs_mhs', compact('title', 'nim', 'semester', 'tahun', 'session_nama_tahunakademik', 'tgl', 'id_her'));
+    }
+
+    public function cetakkhs_all($a)
+    {
+        $nim = $a;
+        $tgl = date('d F Y');
+        $title = "Cetak KHS Semua Semester";
+        return view('Akademik/cetak/cetakkhs_mhs_all', compact('title', 'nim', 'tgl'));
+    }
+
+    public function cetakkhs_excel($a, $b, $c, $d = null)
+    {
+        $nim = $a;
+        $tahun = $b;
+        $semester = $c;
+        $id_her = $d;
+
+        $headers = [
+            "Authorization" => "Bearer " . Session::get('token'),
+            "username" => Session::get('username')
+        ];
+
+        $mhsResp = Http::withHeaders($headers)->post(config('setting.second_url') . "akademik/get-mhs", [
+            'nim' => $nim
+        ]);
+        $mhs = $mhsResp->ok() ? $mhsResp->json() : [];
+
+        $khsResp = Http::withHeaders($headers)->post(config('setting.second_url') . "akademik/cetak-khs", [
+            'nim' => $nim,
+            'tahun' => $tahun,
+            'semester' => $semester,
+            'id_her' => $id_her
+        ]);
+        $rows = $khsResp->ok() && is_array($khsResp->json()) ? $khsResp->json() : [];
+
+        $summary = $this->buildKhsSummary($rows);
+        $semesterLabel = $this->semesterLabel($tahun, $semester);
+        $meta = [
+            'semester_label' => $semesterLabel,
+            'tanggal' => $this->formatTanggalIndo(date('Y-m-d'))
+        ];
+
+        $data = [
+            'mhs' => $mhs,
+            'rows' => $rows,
+            'summary' => $summary,
+            'meta' => $meta
+        ];
+
+        $filename = 'khs_' . $nim . '_' . $tahun . '_' . $semester . '.xlsx';
+        return Excel::download(new KhsSemesterSheet($data, $semesterLabel), $filename);
+    }
+
+    public function cetakkhs_all_excel($a)
+    {
+        $nim = $a;
+        $headers = [
+            "Authorization" => "Bearer " . Session::get('token'),
+            "username" => Session::get('username')
+        ];
+
+        $mhsResp = Http::withHeaders($headers)->post(config('setting.second_url') . "akademik/get-mhs", [
+            'nim' => $nim
+        ]);
+        $mhs = $mhsResp->ok() ? $mhsResp->json() : [];
+
+        $listResp = Http::withHeaders($headers)->get(config('setting.second_url') . "mahasiswa/select-khs", [
+            'nim' => $nim
+        ]);
+        $list = $listResp->ok() && is_array($listResp->json()) ? $listResp->json() : [];
+
+        usort($list, function ($a, $b) {
+            if (($a['tahun'] ?? 0) == ($b['tahun'] ?? 0)) {
+                return (int) ($a['semester'] ?? 0) <=> (int) ($b['semester'] ?? 0);
+            }
+            return (int) ($a['tahun'] ?? 0) <=> (int) ($b['tahun'] ?? 0);
+        });
+
+        $sections = [];
+        foreach ($list as $item) {
+            $tahun = $item['tahun'] ?? '';
+            $semester = $item['semester'] ?? '';
+            $idHer = $item['id_heregistrasi'] ?? null;
+
+            $khsResp = Http::withHeaders($headers)->post(config('setting.second_url') . "akademik/cetak-khs", [
+                'nim' => $nim,
+                'tahun' => $tahun,
+                'semester' => $semester,
+                'id_her' => $idHer
+            ]);
+            $rows = $khsResp->ok() && is_array($khsResp->json()) ? $khsResp->json() : [];
+
+            $summary = $this->buildKhsSummary($rows);
+            $semesterLabel = $this->semesterLabel($tahun, $semester);
+            $meta = [
+                'semester_label' => $semesterLabel,
+                'tanggal' => $this->formatTanggalIndo(date('Y-m-d'))
+            ];
+
+            $sections[] = [
+                'mhs' => $mhs,
+                'rows' => $rows,
+                'summary' => $summary,
+                'meta' => $meta
+            ];
+        }
+
+        $filename = 'khs_all_' . $nim . '.xlsx';
+        return Excel::download(new KhsAllExport($sections), $filename);
+    }
+
+    private function buildKhsSummary(array $rows): array
+    {
+        $totalSks = 0;
+        $totalBobot = 0;
+        $totalNilai = 0;
+        foreach ($rows as $row) {
+            $sks = (float) ($row['sks'] ?? 0);
+            $nilaiAngka = (float) ($row['nilai_akhir_angka'] ?? 0);
+            $totalSks += $sks;
+            $totalBobot += $nilaiAngka * $sks;
+            $totalNilai += (float) ($row['total_nilai'] ?? 0);
+        }
+        $ip = $totalSks > 0 ? ($totalNilai / $totalSks) : 0;
+        return [
+            'total_sks' => $totalSks,
+            'total_bobot' => $totalBobot,
+            'ip' => $ip,
+            'batas_sks' => $this->batasSksDariIps($ip),
+        ];
+    }
+
+    private function batasSksDariIps(float $ips): int
+    {
+        if ($ips >= 3.00) {
+            return 24;
+        }
+        if ($ips >= 2.50) {
+            return 21;
+        }
+        if ($ips >= 2.00) {
+            return 18;
+        }
+        if ($ips >= 1.50) {
+            return 15;
+        }
+        return 12;
+    }
+
+    private function semesterLabel($tahun, $semester): string
+    {
+        $smt = ((string) $semester === '1') ? 'Ganjil' : 'Genap';
+        $tahun = (int) $tahun;
+        $tahunAk = $tahun > 0 ? ($tahun . '/' . ($tahun + 1)) : '';
+        return trim('Semester ' . $smt . ' ' . $tahunAk);
+    }
+
+    private function formatTanggalIndo(string $tanggal): string
+    {
+        $bulan = [
+            '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+            '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+            '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+        ];
+        $parts = explode('-', $tanggal);
+        if (count($parts) !== 3) {
+            return $tanggal;
+        }
+        return $parts[2] . ' ' . ($bulan[$parts[1]] ?? $parts[1]) . ' ' . $parts[0];
     }
     public function editmaba($id_camaba)
     {

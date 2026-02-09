@@ -254,6 +254,32 @@ class Mmahasiswa extends Model
         return $select_khs;
     }
 
+
+    public function datakhs_all(Request $request)
+    {
+        $nim = $request->nim;
+        if (!$nim) {
+            return [];
+        }
+
+        $get_data = DB::connection('mysql')->select("SELECT akd_krs.id_krs, akd_heregistrasi.tahun, akd_heregistrasi.semester,
+        IF(akd_heregistrasi.semester='1', CONCAT_WS(' ', akd_heregistrasi.tahun, 'Ganjil'), CONCAT_WS(' ', akd_heregistrasi.tahun, 'Genap')) AS tahun_ajaran,
+        kode_matakuliah, nama_matakuliah, akd_matakuliah.sks_matakuliah AS sks, akd_penawaran_matakuliah.smt_matakuliah AS semester_matakuliah, nama_kelas,
+        kode_ruang, jumlah_peserta, nilai_uts, nilai_huruf_akhir,
+        (akd_predikat_nilai_huruf.mutu * akd_matakuliah.sks_matakuliah) AS total_nilai, (akd_matakuliah.sks_matakuliah*mutu) AS kum_sksmutu
+        FROM akd_heregistrasi
+        JOIN akd_krs ON akd_heregistrasi.id_heregistrasi = akd_krs.id_heregistrasi
+        JOIN akd_detail_krs ON akd_detail_krs.id_krs = akd_krs.id_krs
+        LEFT JOIN akd_predikat_nilai_huruf ON akd_predikat_nilai_huruf.nilai_huruf_akhir = akd_detail_krs.nilai_akhir_huruf
+        LEFT JOIN akd_kelas_kuliah ON akd_detail_krs.id_kelas = akd_kelas_kuliah.id_kelas
+        LEFT JOIN akd_penawaran_matakuliah ON akd_kelas_kuliah.id_tawar = akd_penawaran_matakuliah.id_tawar
+        LEFT JOIN akd_matakuliah ON akd_matakuliah.id_matakuliah = akd_penawaran_matakuliah.id_matakuliah
+        WHERE akd_heregistrasi.nim = ?
+        ORDER BY akd_heregistrasi.tahun ASC, akd_heregistrasi.semester ASC, akd_matakuliah.smt_matakuliah ASC", [$nim]);
+
+        return $get_data;
+    }
+
     public function datakhs(Request $request)
     {
         // $data_khs = DB::select("SELECT * FROM akd_heregistrasi 
@@ -288,7 +314,7 @@ class Mmahasiswa extends Model
         kode_ruang, jumlah_peserta, nilai_uts, nilai_huruf_akhir,
         (akd_predikat_nilai_huruf.mutu * akd_matakuliah.sks_matakuliah) AS total_nilai, (akd_matakuliah.sks_matakuliah*mutu) AS kum_sksmutu
         FROM akd_krs
-        LEFT JOIN akd_detail_krs ON akd_detail_krs.id_krs = akd_krs.id_krs
+        JOIN akd_detail_krs ON akd_detail_krs.id_krs = akd_krs.id_krs
         LEFT JOIN akd_predikat_nilai_huruf ON akd_predikat_nilai_huruf.nilai_huruf_akhir = akd_detail_krs.nilai_akhir_huruf
         LEFT JOIN akd_kelas_kuliah ON akd_detail_krs.id_kelas = akd_kelas_kuliah.id_kelas
         LEFT JOIN akd_penawaran_matakuliah ON akd_kelas_kuliah.id_tawar = akd_penawaran_matakuliah.id_tawar
@@ -1675,7 +1701,7 @@ class Mmahasiswa extends Model
         kode_ruang, jumlah_peserta, CONCAT_WS('', sp1.gelar_depan, sp1.nama, sp1.gelar_belakang) AS dosen1, CONCAT_WS('', sp2.gelar_depan, sp2.nama, sp2.gelar_belakang) AS dosen2
         FROM akd_heregistrasi 
         LEFT JOIN akd_krs ON akd_heregistrasi.id_heregistrasi=akd_krs.id_heregistrasi
-        LEFT JOIN akd_detail_krs ON akd_detail_krs.id_krs = akd_krs.id_krs
+        JOIN akd_detail_krs ON akd_detail_krs.id_krs = akd_krs.id_krs
         LEFT JOIN akd_predikat_nilai_huruf ON akd_predikat_nilai_huruf.nilai_huruf_akhir = akd_detail_krs.nilai_akhir_huruf
         LEFT JOIN akd_kelas_kuliah ON akd_detail_krs.id_kelas = akd_kelas_kuliah.id_kelas
         LEFT JOIN akd_penawaran_matakuliah ON akd_kelas_kuliah.id_tawar = akd_penawaran_matakuliah.id_tawar
@@ -1764,7 +1790,7 @@ class Mmahasiswa extends Model
         $nim = $request->nim;
         $tampilpenawaranmatkul = DB::select("SELECT *, akd_penawaran_matakuliah.id_tawar AS id_penawaran_matkul FROM akd_heregistrasi 
         LEFT JOIN akd_krs ON akd_heregistrasi.id_heregistrasi=akd_krs.id_heregistrasi
-        LEFT JOIN akd_detail_krs ON akd_detail_krs.id_krs = akd_krs.id_krs
+        JOIN akd_detail_krs ON akd_detail_krs.id_krs = akd_krs.id_krs
         LEFT JOIN akd_predikat_nilai_huruf ON akd_predikat_nilai_huruf.nilai_huruf_akhir = akd_detail_krs.nilai_akhir_huruf
         LEFT JOIN akd_kelas_kuliah ON akd_detail_krs.id_kelas = akd_kelas_kuliah.id_kelas
         LEFT JOIN akd_penawaran_matakuliah ON akd_kelas_kuliah.id_tawar = akd_penawaran_matakuliah.id_tawar WHERE akd_heregistrasi.nim='$nim' ORDER BY akd_heregistrasi.tahun DESC");
@@ -1790,8 +1816,8 @@ class Mmahasiswa extends Model
             akd_heregistrasi.id_heregistrasi,
             akd_heregistrasi.nim AS nim_mhs
         FROM akd_heregistrasi
-        LEFT JOIN akd_krs ON akd_heregistrasi.id_heregistrasi = akd_krs.id_heregistrasi
-        LEFT JOIN akd_detail_krs ON akd_krs.id_krs = akd_detail_krs.id_krs
+        JOIN akd_krs ON akd_heregistrasi.id_heregistrasi = akd_krs.id_heregistrasi
+        JOIN akd_detail_krs ON akd_krs.id_krs = akd_detail_krs.id_krs
         LEFT JOIN akd_kelas_kuliah ON akd_detail_krs.id_kelas = akd_kelas_kuliah.id_kelas
         LEFT JOIN akd_penawaran_matakuliah ON akd_kelas_kuliah.id_tawar = akd_penawaran_matakuliah.id_tawar
         LEFT JOIN akd_matakuliah ON akd_penawaran_matakuliah.id_matakuliah = akd_matakuliah.id_matakuliah

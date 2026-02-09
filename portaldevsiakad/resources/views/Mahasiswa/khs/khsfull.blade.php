@@ -25,7 +25,7 @@
             <center>
                 <h3 id="judulsemester"></h3>
             </center>
-            <div class="table-responsive">
+            <div id="khs_semester_container" class="table-responsive">
                 <table id="tbkhs" class="table table-hover table-sm text-nowrap" width="100%">
                     <thead class="bg-primary">
                         <tr>
@@ -55,6 +55,7 @@
                     </tfoot>
                 </table>
             </div>
+            <div id="khs_all_container" class="table-responsive" style="display: none;"></div>
 
 
             <div class="col-12 no-print mb-0 row">
@@ -75,6 +76,10 @@
                         onclick="cetak_khs({{ $session_nim }},{{ $session_tahun }},{{ $session_semester }})"><i
                             class="fa fa-print"></i> Print
                     </a>
+                    <a href="javascript:void(0)" class="btn btn-sm btn-info" id="cetak_khs_excel"
+                        onclick="cetak_khs_excel({{ $session_nim }},{{ $session_tahun }},{{ $session_semester }})"><i
+                            class="fa fa-file-excel-o"></i> Excel
+                    </a>
                     {{-- <a href="javascript:void(0)" class="btn btn-sm btn-success" id="cetak_khs" data-nim="{{$session_nim}}" data-smt="{{$session_semester}}" data-th="{{$session_tahun}}"><i class="fa fa-print"></i> Print
                           </a> --}}
                 </div>
@@ -93,6 +98,12 @@
         function cetak_khs(nim, tahun, semester, id = '') {
             var link = ""
             var id = $('#filtertahun').val();
+            if (!id || id === 'all') {
+                $("#printff")
+                    .attr("src", "{{ url('akademik/cetak/cetakkhs-all') }}/" + nim)
+                    .appendTo("body");
+                return;
+            }
             var myarr = id.split(",");
             var idher = myarr[0];
             var tahunher = myarr[1];
@@ -108,6 +119,22 @@
             // console.log(semester);
         }
 
+        function cetak_khs_excel(nim, tahun, semester, id = '') {
+            var id = $('#filtertahun').val();
+            if (!id) {
+                return;
+            }
+            if (id === 'all') {
+                window.location.href = "{{ url('akademik/cetak/cetakkhs-all-excel') }}/" + nim;
+                return;
+            }
+            var myarr = id.split(",");
+            var idher = myarr[0];
+            var tahunher = myarr[1];
+            var semesterher = myarr[2];
+            window.location.href = "{{ url('akademik/cetak/cetakkhs-excel') }}/" + nim + "/" + tahunher + "/" + semesterher + "/" + idher;
+        }
+
 
         $(document).ready(function() {
             var token = "{{ Session::get('token') }}";
@@ -119,14 +146,107 @@
             var semester = $('#semester').val();
             // var token = $('#token').val();
 
-            table_khs(id = 0);
+            
+            table_khs(0);
 
-            function table_khs(id = 0) {
+            function render_khs_all() {
+                if ($.fn.DataTable.isDataTable('#tbkhs')) {
+                    $('#tbkhs').DataTable().destroy();
+                }
+                $('#khs_semester_container').hide();
+                $('#khs_all_container').show().html('<p>Memuat data...</p>');
+
+                $.ajax({
+                    type: "GET",
+                    url: "{{ config('setting.second_url') }}mahasiswa/data-khs-all",
+                    headers: {
+                        "Authorization": 'Bearer ' + token,
+                        "username": userlogin
+                    },
+                    data: {
+                        nim: nim
+                    },
+                    success: function(rows) {
+                        if (!rows || rows.length === 0) {
+                            $('#khs_all_container').html('<p>Data KHS belum tersedia.</p>');
+                            $('#ipk').html('0.00');
+                            $('#totsksnya').html('0');
+                            return;
+                        }
+
+                        var groups = {};
+                        var totalSks = 0;
+                        var totalMutu = 0;
+
+                        rows.forEach(function(r) {
+                            var key = r.tahun_ajaran || 'Tanpa Tahun Ajaran';
+                            if (!groups[key]) {
+                                groups[key] = [];
+                            }
+                            groups[key].push(r);
+
+                            var sks = Number(r.sks) || 0;
+                            var kum = Number(r.kum_sksmutu) || 0;
+                            totalSks += sks;
+                            totalMutu += kum;
+                        });
+
+                        var html = '';
+                        Object.keys(groups).forEach(function(key) {
+                            var items = groups[key];
+                            var semesterSks = 0;
+                            var semesterMutu = 0;
+                            html += '<h4 class="mt-3 mb-2">' + key + '</h4>';
+                            html += '<table class="table table-bordered table-hover table-sm text-nowrap mb-4" width="100%">';
+                            html += '<thead class="bg-primary"><tr>' +
+                                '<th style="width: 5%;">No</th>' +
+                                '<th>Kode</th>' +
+                                '<th>Matakuliah</th>' +
+                                '<th>SKS</th>' +
+                                '<th>Nilai UTS</th>' +
+                                '<th>Nilai Akhir</th>' +
+                                '<th>Total</th>' +
+                                '</tr></thead><tbody>';
+
+                            items.forEach(function(r, idx) {
+                                var sks = Number(r.sks) || 0;
+                                var kum = Number(r.kum_sksmutu) || 0;
+                                semesterSks += sks;
+                                semesterMutu += kum;
+                                html += '<tr>' +
+                                    '<td>' + (idx + 1) + '</td>' +
+                                    '<td>' + (r.kode_matakuliah || '') + '</td>' +
+                                    '<td>' + (r.nama_matakuliah || '') + '</td>' +
+                                    '<td class="text-center">' + (sks || 0) + '</td>' +
+                                    '<td class="text-center">' + (r.nilai_uts || '') + '</td>' +
+                                    '<td class="text-center">' + (r.nilai_huruf_akhir || '') + '</td>' +
+                                    '<td class="text-center">' + (r.total_nilai || 0) + '</td>' +
+                                    '</tr>';
+                            });
+
+                            html += '</tbody></table>';
+                            var ipSemester = isNaN(semesterMutu / semesterSks) ? 0 : semesterMutu / semesterSks;
+                            html += '<div class="row mb-4">' +
+                                '<div class="col-sm-6"><strong>Total SKS Semester:</strong> ' + semesterSks + '</div>' +
+                                '<div class="col-sm-6 text-right"><strong>IP Semester:</strong> ' + ipSemester.toFixed(2) + '</div>' +
+                                '</div>';
+                        });
+
+                        $('#khs_all_container').html(html);
+
+                        var ipk = isNaN(totalMutu / totalSks) ? 0 : totalMutu / totalSks;
+                        $('#ipk').html(ipk.toFixed(2));
+                        $('#totsksnya').html(totalSks);
+                    }
+                });
+            }
+
+function table_khs(id = 0) {
                 var table = $("#tbkhs").DataTable({
                     destroy: true,
                     dom: 'Bfrtip',
                     buttons: [
-                        'copy', 'csv', 'excel'
+                        'copy', 'csv'
                     ],
                     // responsive: true,
                     // autoWidth: false,
@@ -240,6 +360,14 @@
 
             $('#filter').click(function() {
                 var th = $('#filtertahun').val();
+                if (th === 'all') {
+                    $('#judulsemester').html('Semua Semester');
+                    render_khs_all();
+                    return;
+                }
+                if (!th) {
+                    return;
+                }
                 var myarr = th.split(",");
                 var myvar = myarr[0];
                 var tahun = myarr[1];
@@ -254,6 +382,8 @@
                 }
                 $('#judulsemester').html("Semester " + smstr + " " + tahunak);
                 console.log(myvar);
+                $('#khs_all_container').hide();
+                $('#khs_semester_container').show();
                 table_khs(myvar);
             });
             //save
@@ -288,7 +418,6 @@
                 })
             });
 
-
             $.ajax({
                 type: 'GET',
                 url: "{{ config('setting.second_url') }}mahasiswa/select-khs",
@@ -301,14 +430,22 @@
                 },
                 success: function(result) {
                     var jml = result.length;
-                    var s = '<option value="">-Pilih Tahun Akademik-</option>';
+                    var s = '<option value="">-Pilih Tahun Akademik-</option><option value="all">Semua Semester</option>';
+                    var selectedValue = '';
                     for (i = 0; i < jml; i++) {
-                        s = s + '<option value="' + result[i].id_heregistrasi + ',' + result[i].tahun +
-                            ',' + result[i].semester + '"> ' + result[i]
-                            .tahun_ajaran + '</option>';
-                        // console.log(result[i].id_heregistrasi);
+                        var val = result[i].id_heregistrasi + ',' + result[i].tahun + ',' + result[i].semester;
+                        s = s + '<option value="' + val + '"> ' + result[i].tahun_ajaran + '</option>';
+                        if (String(result[i].tahun) === String(tahun) && String(result[i].semester) === String(semester)) {
+                            selectedValue = val;
+                        }
                     }
                     $('#filtertahun').html(s);
+            
+                    // Default ke tahun akademik/semester berjalan
+                    if (selectedValue) {
+                        $('#filtertahun').val(selectedValue);
+                        $('#filter').trigger('click');
+                    }
                 }
             })
 

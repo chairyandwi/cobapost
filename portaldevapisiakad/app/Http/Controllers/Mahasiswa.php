@@ -106,6 +106,13 @@ class Mahasiswa extends Controller
         return $datakhs;
     }
 
+    public function datakhs_all(Request $request)
+    {
+        $datakhs_all = $this->mahasiswa->datakhs_all($request);
+        return $datakhs_all;
+    }
+
+
     public function ambilkrs(Request $request)
     {
         $ambilkrs = $this->mahasiswa->ambilkrs($request);
