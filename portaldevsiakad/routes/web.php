@@ -80,6 +80,7 @@ Route::middleware(['ceklogin'])->group(function () {
         Route::get("/mahasiswa/khs", "Mahasiswa@khs")->name('mhskhs');
         Route::get("/mahasiswa/khsfull", "Mahasiswa@khsfull")->name('mhskhsfull');
         Route::get("/mahasiswa/transkrip-nilai", "Mahasiswa@transkripnilai")->name('mhstranskripnilai');
+        Route::get("/mahasiswa/konversi-rpl", "Mahasiswa@konversi_rpl")->name('mhskonversirpl');
         Route::get("/mahasiswa/kartu-ujian", "Mahasiswa@kartuujian")->name('mhskartuujian');
         Route::get("/mahasiswa/statuspembayaran", "Mahasiswa@statuspembayaran")->name('statuspembayaran');
         Route::get("/mahasiswa/ganti-password", "Mahasiswa@ganti_password")->name('mhsgantipassword');

@@ -126,6 +126,12 @@
                                 class="path1"></span><span class="path2"></span></i>Transkrip
                     </a>
                 </li>
+
+                <li class="{{ Route::is('mhskonversirpl') ? 'active' : '' }}">
+                    <a href="{{ route('mhskonversirpl') }}"><i class="fa fa-random"><span
+                                class="path1"></span><span class="path2"></span></i>Konversi RPL
+                    </a>
+                </li>
                 <li class="{{ Route::is('mhsdraftijazahtranskrip') ? 'active' : '' }}">
                     <a href="{{ route('mhsdraftijazahtranskrip') }}"><i class="fa fa-print"><span
                                 class="path1"></span><span class="path2"></span></i>Draft Ijazah & Transkrip
