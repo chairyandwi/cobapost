@@ -419,20 +419,75 @@ class Mdekanat extends Model
 
     public function profil_personal(Request $request)
     {
-        $profil_personal = collect(DB::select("SELECT *,simpeg_pegawai.id AS id_pegdosen, CONCAT_WS(' ', gelar_depan, simpeg_pegawai.nama,gelar_belakang) AS dosen, 
-        kode_prodi, nama_program_studi, akd_program_studi.kode_fakultas, CONCAT_WS(' ', simpeg_pegawai.alamat, nama_kecamatan, nama_kabupaten, nama_provinsi) AS alamat_lengkap
-        FROM simpeg_pegawai
-        INNER JOIN akd_program_studi ON akd_program_studi.kode_program_studi = simpeg_pegawai.kode_prodi
-        LEFT JOIN akd_fakultas ON akd_fakultas.kode_fakultas = akd_program_studi.kode_fakultas
-        INNER JOIN simpeg_jenis ON simpeg_jenis.id = simpeg_pegawai.kode_jenis
-        INNER JOIN mst_jenis_kelamin ON mst_jenis_kelamin.nama_jenis_kelamin=simpeg_pegawai.jenis_kelamin
-        LEFT JOIN mst_agama ON mst_agama.kode_agama = simpeg_pegawai.id_agama
-        LEFT JOIN adm_provinsi ON adm_provinsi.kode_provinsi = simpeg_pegawai.id_provinsi
-        LEFT JOIN adm_kabupaten ON adm_kabupaten.kode_kabupaten = simpeg_pegawai.id_kabupaten
-        LEFT JOIN adm_kecamatan ON adm_kecamatan.kode_kecamatan = simpeg_pegawai.id_kecamatan
-                WHERE kode_jenis='1' AND  simpeg_pegawai.id = '" . $request->kode_dosen . "'"))->first();
+        $kodeDosen = $request->kode_dosen;
+        $username = $request->header('username');
+
+        $profil_personal = null;
+
+        if (!empty($kodeDosen)) {
+            $profil_personal = $this->profil_personal_by_id($kodeDosen);
+        }
+
+        if (empty($profil_personal) && !empty($username)) {
+            $profil_personal = $this->profil_personal_by_username($username);
+        }
+
+        if (empty($profil_personal) && !empty($username)) {
+            $kodeDosenByEmail = DB::connection('mysql')
+                ->table('simpeg_pegawai')
+                ->where('email', $username)
+                ->orWhere('email_up', $username)
+                ->value('id');
+
+            if (!empty($kodeDosenByEmail)) {
+                $profil_personal = $this->profil_personal_by_id($kodeDosenByEmail);
+            }
+        }
 
         return $profil_personal;
+    }
+
+    private function profil_personal_by_username($username)
+    {
+        return DB::connection('mysql')
+            ->table('user_dosen')
+            ->join('simpeg_pegawai', 'user_dosen.id_pegawai', '=', 'simpeg_pegawai.id')
+            ->leftJoin('akd_program_studi', 'akd_program_studi.kode_program_studi', '=', 'simpeg_pegawai.kode_prodi')
+            ->leftJoin('akd_fakultas', 'akd_fakultas.kode_fakultas', '=', 'akd_program_studi.kode_fakultas')
+            ->leftJoin('simpeg_jenis', 'simpeg_jenis.id', '=', 'simpeg_pegawai.kode_jenis')
+            ->leftJoin('mst_jenis_kelamin', 'mst_jenis_kelamin.nama_jenis_kelamin', '=', 'simpeg_pegawai.jenis_kelamin')
+            ->leftJoin('mst_agama', 'mst_agama.kode_agama', '=', 'simpeg_pegawai.id_agama')
+            ->leftJoin('adm_provinsi', 'adm_provinsi.kode_provinsi', '=', 'simpeg_pegawai.id_provinsi')
+            ->leftJoin('adm_kabupaten', 'adm_kabupaten.kode_kabupaten', '=', 'simpeg_pegawai.id_kabupaten')
+            ->leftJoin('adm_kecamatan', 'adm_kecamatan.kode_kecamatan', '=', 'simpeg_pegawai.id_kecamatan')
+            ->where('user_dosen.email_login', $username)
+            ->selectRaw("*, simpeg_pegawai.id AS id_pegdosen, CONCAT_WS(' ', gelar_depan, simpeg_pegawai.nama, gelar_belakang) AS dosen,
+                kode_prodi, nama_program_studi, akd_program_studi.kode_fakultas,
+                CONCAT_WS(' ', simpeg_pegawai.alamat, nama_kecamatan, nama_kabupaten, nama_provinsi) AS alamat_lengkap,
+                COALESCE(mst_agama.nama_agama, simpeg_pegawai.id_agama) AS nama_agama,
+                mst_agama.kode_agama AS kode_agama")
+            ->first();
+    }
+
+    private function profil_personal_by_id($kodeDosen)
+    {
+        return DB::connection('mysql')
+            ->table('simpeg_pegawai')
+            ->leftJoin('akd_program_studi', 'akd_program_studi.kode_program_studi', '=', 'simpeg_pegawai.kode_prodi')
+            ->leftJoin('akd_fakultas', 'akd_fakultas.kode_fakultas', '=', 'akd_program_studi.kode_fakultas')
+            ->leftJoin('simpeg_jenis', 'simpeg_jenis.id', '=', 'simpeg_pegawai.kode_jenis')
+            ->leftJoin('mst_jenis_kelamin', 'mst_jenis_kelamin.nama_jenis_kelamin', '=', 'simpeg_pegawai.jenis_kelamin')
+            ->leftJoin('mst_agama', 'mst_agama.kode_agama', '=', 'simpeg_pegawai.id_agama')
+            ->leftJoin('adm_provinsi', 'adm_provinsi.kode_provinsi', '=', 'simpeg_pegawai.id_provinsi')
+            ->leftJoin('adm_kabupaten', 'adm_kabupaten.kode_kabupaten', '=', 'simpeg_pegawai.id_kabupaten')
+            ->leftJoin('adm_kecamatan', 'adm_kecamatan.kode_kecamatan', '=', 'simpeg_pegawai.id_kecamatan')
+            ->where('simpeg_pegawai.id', $kodeDosen)
+            ->selectRaw("*, simpeg_pegawai.id AS id_pegdosen, CONCAT_WS(' ', gelar_depan, simpeg_pegawai.nama, gelar_belakang) AS dosen,
+                kode_prodi, nama_program_studi, akd_program_studi.kode_fakultas,
+                CONCAT_WS(' ', simpeg_pegawai.alamat, nama_kecamatan, nama_kabupaten, nama_provinsi) AS alamat_lengkap,
+                COALESCE(mst_agama.nama_agama, simpeg_pegawai.id_agama) AS nama_agama,
+                mst_agama.kode_agama AS kode_agama")
+            ->first();
     }
     public function tampil_kerjapraktek(Request $request)
     {

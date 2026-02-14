@@ -133,7 +133,7 @@
                             </div>
                             </div>
                             <div class="form-group row">
-                            <label for="inputName" class="col-sm-3 control-label">Telepon Rumah*</label>
+                            <label for="inputName" class="col-sm-3 control-label">Telepon Rumah</label>
                             <div class="col-sm-9">
                                 <input type="text" class="form-control" id="phonerumah_side" name="phonerumah_side">
                             </div>
@@ -369,6 +369,7 @@
             },
             success: function(result) {
                 console.log(result);
+                const pickFirst = (...values) => values.find((value) => value !== undefined && value !== null && String(value).trim() !== '');
                     $('#kode_dosen_side').html(result.id_pegdosen);
                     $('#tahun_angkatan_side').html(result.tahun_angkatan);
                     $('#email_side').val(result.email);
@@ -396,9 +397,12 @@
                     $('#rw').val(result.rw);
                     $('#kode_pos').val(result.kode_pos);
                     // $('#jk').val(result.jk);
-                    $('#jenis_kelamin').val(result.nama_jenis_kelamin);
-                    $('#agama').val(result.nama_agama);
-                    $('#editagama').val(result.kode_agama);
+                    const jenisKelamin = pickFirst(result.nama_jenis_kelamin, result.jenis_kelamin);
+                    $('#jenis_kelamin').data('value', jenisKelamin);
+                    const agamaKode = pickFirst(result.kode_agama);
+                    const agamaNama = pickFirst(result.nama_agama, result.id_agama);
+                    $('#editagama').data('kode', agamaKode);
+                    $('#editagama').data('nama', agamaNama);
                     $('#status_mhs').val(result.status_mhs);
                     $('#kode_provinsi').val(result.kode_provinsi);
                     $('#kode_kabupaten').val(result.kode_kabupaten);
@@ -438,6 +442,15 @@
                     }
                     // console.log(result);
                     $('#editagama').html(s);
+                    const kodeAgama = $('#editagama').data('kode');
+                    const namaAgama = $('#editagama').data('nama');
+                    if (kodeAgama) {
+                        $('#editagama').val(kodeAgama);
+                    } else if (namaAgama) {
+                        $("#editagama option").filter(function() {
+                            return $(this).text().trim() === namaAgama;
+                        }).prop('selected', true);
+                    }
                 }
             })
         }
@@ -479,6 +492,10 @@
                                 s = s + '<option value="' + result[i].nama_jenis_kelamin + '"> ' + result[i].nama_jenis_kelamin + '</option>';
                             }
                             $('#jenis_kelamin').html(s);
+                            const jk = $('#jenis_kelamin').data('value');
+                            if (jk) {
+                                $('#jenis_kelamin').val(jk);
+                            }
                         }
                     });
                 }

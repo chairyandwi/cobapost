@@ -313,7 +313,7 @@ class Dekanat extends Controller
             'email_side' => 'required|email',
             'emailup_side' => 'required|email',
             'phone_side' => 'required',
-            'phonerumah_side' => 'required',
+
             'alamat_asal' => 'required',
         ]);
 

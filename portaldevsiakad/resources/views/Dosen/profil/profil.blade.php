@@ -187,31 +187,42 @@
             },
             success: function(result) {
                 console.log(result);
-                    $('#nama_program_pendidikan_side').html(result.nama_program_pendidikan);
-                    $('#tahun_angkatan_side').html(result.tahun_angkatan);
-                    $('#email_side').html(result.email);
-                    $('#nidn').html(result.nidn);
-                    $('#alamat_lengkap').html(result.alamat_lengkap);
-                    $('#phone_side').html(result.telp);
-                    $('#prodi_side').html(result.nama_program_studi);
-                    $('#nama_prodi_profil').html(result.nama_program_studi);
-                    $('#fakultas_side').html(result.nama_fakultas);
-                    $('#tahun_kurikulum_side').html(result.tahun_kurikulum);
-                    $('#nama_lengkap').html(result.dosen);
-                    $('#nama_lengkap_profil').html(result.dosen);
-                    $('#ttl').html(result.ttl);
-                    $('#nik_ktp').html(result.nik);
-                    $('#tempat_lahir').html(result.tempat_lahir);
-                    $('#tgl_lahir').html(result.tanggal_lahir);
-                    $('#alamat_asal').text(result.alamat_asal);
-                    $('#rt').html(result.rt);
-                    $('#rw').html(result.rw);
-                    $('#kode_pos').html(result.kode_pos);
+                const dash = '-';
+                const valOrDash = (value) => {
+                    if (value === undefined || value === null) return dash;
+                    const text = String(value).trim();
+                    return text === '' ? dash : text;
+                };
+
+                    $('#nama_program_pendidikan_side').html(valOrDash(result.nama_program_pendidikan));
+                    $('#tahun_angkatan_side').html(valOrDash(result.tahun_angkatan));
+                    $('#email_side').html(valOrDash(result.email));
+                    $('#emailup_side').html(valOrDash(result.email_up));
+                    $('#nidn').html(valOrDash(result.nidn));
+                    $('#alamat_lengkap').html(valOrDash(result.alamat_lengkap));
+                    $('#phone_side').html(valOrDash(result.hp));
+                    $('#phonerumah_side').html(valOrDash(result.telp_rumah));
+                    $('#prodi_side').html(valOrDash(result.nama_program_studi));
+                    $('#nama_prodi_profil').html(valOrDash(result.nama_program_studi));
+                    $('#fakultas_side').html(valOrDash(result.nama_fakultas));
+                    $('#tahun_kurikulum_side').html(valOrDash(result.tahun_kurikulum));
+                    $('#nama_lengkap').html(valOrDash(result.dosen));
+                    $('#nama_lengkap_profil').html(valOrDash(result.dosen));
+                    $('#ttl').html(valOrDash(result.ttl));
+                    $('#nik_ktp').html(valOrDash(result.nik));
+                    $('#tempat_lahir').html(valOrDash(result.tempat_lahir));
+                    $('#tgl_lahir').html(valOrDash(result.tanggal_lahir));
+                    $('#alamat_asal').text(valOrDash(result.alamat_asal));
+                    $('#rt').html(valOrDash(result.rt));
+                    $('#rw').html(valOrDash(result.rw));
+                    $('#kode_pos').html(valOrDash(result.kode_pos));
                     // $('#jk').html(result.jk);
-                    $('#jenis_kelamin').html(result.jenis_kelamin);
-                    $('#agama').html(result.nama_agama);
-                    $('#editagama').html(result.kode_agama);
-                    $('#status_mhs').val(result.status_mhs);
+                    const jenisKelamin = result.nama_jenis_kelamin || result.jenis_kelamin;
+                    $('#jenis_kelamin').html(valOrDash(jenisKelamin));
+                    const agamaValue = result.nama_agama || result.id_agama || result.kode_agama;
+                    $('#agama').html(valOrDash(agamaValue));
+                    $('#editagama').html(valOrDash(result.kode_agama));
+                    $('#status_mhs').val(valOrDash(result.status_mhs));
             }
         });
 function profil_ayah(id){
